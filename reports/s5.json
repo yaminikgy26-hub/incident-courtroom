@@ -1,0 +1,96 @@
+{
+  "action": "verdict",
+  "is_incident": true,
+  "domain": "authentication",
+  "severity": "SEV2",
+  "suspects": [
+    {
+      "cause": "API key for billing_api expired and replacement key not deployed",
+      "for": [
+        "E2",
+        "E3"
+      ],
+      "against": []
+    },
+    {
+      "cause": "billing_sync misconfiguration leading to invalid token <MASKED>",
+      "for": [
+        "E3"
+      ],
+      "against": [
+        "E2"
+      ]
+    }
+  ],
+  "root_cause": "API key billing_key_v1 reached 90-day expiry without a replacement key being deployed",
+  "where": "billing_api",
+  "causal_chain": [
+    {
+      "step": "API key billing_key_v1 reached 90-day expiry without replacement key deployed",
+      "evidence": [
+        "E2"
+      ]
+    },
+    {
+      "step": "billing_sync received 401 Unauthorized calling billing_api due to expired API key",
+      "evidence": [
+        "E3"
+      ]
+    },
+    {
+      "step": "billing_sync job failed after 3 retries causing error rate spike",
+      "evidence": [
+        "E4"
+      ]
+    }
+  ],
+  "missing": [],
+  "signal": {
+    "alert": "billing_sync 401 error rate spike"
+  },
+  "confidence": 0.7,
+  "tokens": 704,
+  "tool_calls": 3,
+  "evidence": {
+    "E1": {
+      "source": "deps",
+      "data": "{\"dashboard\": [\"billing_sync\"], \"billing_sync\": [\"billing_api\"]}"
+    },
+    "E2": {
+      "source": "changes",
+      "data": "{\"time\": \"09:00\", \"component\": \"billing_api\", \"summary\": \"API key billing_key_v1 reached 90-day expiry; replacement key not deployed\"}"
+    },
+    "E3": {
+      "source": "logs",
+      "data": "{\"time\": \"09:02\", \"component\": \"billing_sync\", \"level\": \"ERROR\", \"msg\": \"401 Unauthorized calling billing_api: API key expired\"}"
+    },
+    "E4": {
+      "source": "logs",
+      "data": "{\"time\": \"09:03\", \"component\": \"billing_sync\", \"level\": \"ERROR\", \"msg\": \"billing_sync job failed after 3 retries\"}"
+    }
+  },
+  "trace": [
+    {
+      "tool": "deps",
+      "query": "",
+      "returned": [
+        "E1"
+      ]
+    },
+    {
+      "tool": "changes",
+      "query": "",
+      "returned": [
+        "E2"
+      ]
+    },
+    {
+      "tool": "logs",
+      "query": "ERROR",
+      "returned": [
+        "E3",
+        "E4"
+      ]
+    }
+  ]
+}

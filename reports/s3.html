@@ -1,0 +1,28 @@
+<meta charset=utf-8><body style='font:16px sans-serif;max-width:800px;margin:auto'><h1>s3</h1><h2>Lower than usual row count originating from source_api ingestion or transform filtering.</h2><p>Confidence: 0.4</p><ol><li>Source API provided fewer records or ingest/transform dropped rows ['E1']</li><li>Dashboard reflected the lower row count ['E1']</li></ol><pre style='white-space:pre-wrap'>{
+  &quot;suspects&quot;: [
+    {
+      &quot;cause&quot;: &quot;Upstream source API failure or rate limiting resulting in fewer ingested rows&quot;,
+      &quot;for&quot;: [
+        &quot;E1&quot;
+      ],
+      &quot;against&quot;: []
+    },
+    {
+      &quot;cause&quot;: &quot;Transform logic filtering out more rows than usual&quot;,
+      &quot;for&quot;: [
+        &quot;E1&quot;
+      ],
+      &quot;against&quot;: []
+    }
+  ],
+  &quot;missing&quot;: [
+    &quot;logs&quot;,
+    &quot;metrics&quot;
+  ],
+  &quot;evidence&quot;: {
+    &quot;E1&quot;: {
+      &quot;source&quot;: &quot;deps&quot;,
+      &quot;data&quot;: &quot;{\&quot;dashboard\&quot;: [\&quot;transform\&quot;], \&quot;transform\&quot;: [\&quot;ingest\&quot;], \&quot;ingest\&quot;: [\&quot;source_api\&quot;]}&quot;
+    }
+  }
+}</pre>

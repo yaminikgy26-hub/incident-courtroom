@@ -1,0 +1,40 @@
+<meta charset=utf-8><body style='font:16px sans-serif;max-width:800px;margin:auto'><h1>s5</h1><h2>API key billing_key_v1 reached 90-day expiry without a replacement key being deployed</h2><p>Confidence: 0.7</p><ol><li>API key billing_key_v1 reached 90-day expiry without replacement key deployed ['E2']</li><li>billing_sync received 401 Unauthorized calling billing_api due to expired API key ['E3']</li><li>billing_sync job failed after 3 retries causing error rate spike ['E4']</li></ol><pre style='white-space:pre-wrap'>{
+  &quot;suspects&quot;: [
+    {
+      &quot;cause&quot;: &quot;API key for billing_api expired and replacement key not deployed&quot;,
+      &quot;for&quot;: [
+        &quot;E2&quot;,
+        &quot;E3&quot;
+      ],
+      &quot;against&quot;: []
+    },
+    {
+      &quot;cause&quot;: &quot;billing_sync misconfiguration leading to invalid token &lt;MASKED&gt;&quot;,
+      &quot;for&quot;: [
+        &quot;E3&quot;
+      ],
+      &quot;against&quot;: [
+        &quot;E2&quot;
+      ]
+    }
+  ],
+  &quot;missing&quot;: [],
+  &quot;evidence&quot;: {
+    &quot;E1&quot;: {
+      &quot;source&quot;: &quot;deps&quot;,
+      &quot;data&quot;: &quot;{\&quot;dashboard\&quot;: [\&quot;billing_sync\&quot;], \&quot;billing_sync\&quot;: [\&quot;billing_api\&quot;]}&quot;
+    },
+    &quot;E2&quot;: {
+      &quot;source&quot;: &quot;changes&quot;,
+      &quot;data&quot;: &quot;{\&quot;time\&quot;: \&quot;09:00\&quot;, \&quot;component\&quot;: \&quot;billing_api\&quot;, \&quot;summary\&quot;: \&quot;API key billing_key_v1 reached 90-day expiry; replacement key not deployed\&quot;}&quot;
+    },
+    &quot;E3&quot;: {
+      &quot;source&quot;: &quot;logs&quot;,
+      &quot;data&quot;: &quot;{\&quot;time\&quot;: \&quot;09:02\&quot;, \&quot;component\&quot;: \&quot;billing_sync\&quot;, \&quot;level\&quot;: \&quot;ERROR\&quot;, \&quot;msg\&quot;: \&quot;401 Unauthorized calling billing_api: API key expired\&quot;}&quot;
+    },
+    &quot;E4&quot;: {
+      &quot;source&quot;: &quot;logs&quot;,
+      &quot;data&quot;: &quot;{\&quot;time\&quot;: \&quot;09:03\&quot;, \&quot;component\&quot;: \&quot;billing_sync\&quot;, \&quot;level\&quot;: \&quot;ERROR\&quot;, \&quot;msg\&quot;: \&quot;billing_sync job failed after 3 retries\&quot;}&quot;
+    }
+  }
+}</pre>

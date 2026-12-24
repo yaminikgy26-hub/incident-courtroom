@@ -1,0 +1,73 @@
+{
+  "action": "verdict",
+  "is_incident": true,
+  "domain": "data",
+  "severity": "SEV2",
+  "suspects": [
+    {
+      "cause": "Upstream source API failure or rate limiting resulting in fewer ingested rows",
+      "for": [
+        "E1"
+      ],
+      "against": []
+    },
+    {
+      "cause": "Transform logic filtering out more rows than usual",
+      "for": [
+        "E1"
+      ],
+      "against": []
+    }
+  ],
+  "root_cause": "Lower than usual row count originating from source_api ingestion or transform filtering.",
+  "where": "source_api / transform pipeline",
+  "causal_chain": [
+    {
+      "step": "Source API provided fewer records or ingest/transform dropped rows",
+      "evidence": [
+        "E1"
+      ]
+    },
+    {
+      "step": "Dashboard reflected the lower row count",
+      "evidence": [
+        "E1"
+      ]
+    }
+  ],
+  "missing": [
+    "logs",
+    "metrics"
+  ],
+  "signal": {
+    "alert": "row count lower than usual"
+  },
+  "confidence": 0.4,
+  "tokens": 491,
+  "tool_calls": 3,
+  "evidence": {
+    "E1": {
+      "source": "deps",
+      "data": "{\"dashboard\": [\"transform\"], \"transform\": [\"ingest\"], \"ingest\": [\"source_api\"]}"
+    }
+  },
+  "trace": [
+    {
+      "tool": "deps",
+      "query": "",
+      "returned": [
+        "E1"
+      ]
+    },
+    {
+      "tool": "changes",
+      "query": "",
+      "returned": []
+    },
+    {
+      "tool": "logs",
+      "query": "ERROR",
+      "returned": []
+    }
+  ]
+}

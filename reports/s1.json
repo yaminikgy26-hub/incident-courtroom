@@ -1,0 +1,91 @@
+{
+  "action": "verdict",
+  "is_incident": true,
+  "domain": "data_pipeline",
+  "severity": "SEV2",
+  "suspects": [
+    {
+      "cause": "API schema change in source_api v2 release renamed 'cust_id' to 'customer_id', breaking the transform job.",
+      "for": [
+        "E2",
+        "E3"
+      ],
+      "against": []
+    },
+    {
+      "cause": "Transform job code was updated to look for 'cust_id' instead of the correct field.",
+      "for": [
+        "E3"
+      ],
+      "against": [
+        "E2"
+      ]
+    }
+  ],
+  "root_cause": "The upstream source_api released v2 which renamed the field 'cust_id' to 'customer_id', causing the transform job to fail when it tried to access the missing 'cust_id' column.",
+  "where": "transform",
+  "causal_chain": [
+    {
+      "step": "source_api released v2 renaming 'cust_id' to 'customer_id'",
+      "evidence": [
+        "E2"
+      ]
+    },
+    {
+      "step": "transform job attempted to process data expecting 'cust_id'",
+      "evidence": [
+        "E1"
+      ]
+    },
+    {
+      "step": "transform job failed with column 'cust_id' not found error",
+      "evidence": [
+        "E3"
+      ]
+    }
+  ],
+  "missing": [],
+  "signal": {
+    "alert": "transform job failed"
+  },
+  "confidence": 0.7,
+  "tokens": 646,
+  "tool_calls": 3,
+  "evidence": {
+    "E1": {
+      "source": "deps",
+      "data": "{\"dashboard\": [\"transform\"], \"transform\": [\"ingest\"], \"ingest\": [\"source_api\"]}"
+    },
+    "E2": {
+      "source": "changes",
+      "data": "{\"time\": \"09:50\", \"component\": \"source_api\", \"summary\": \"v2 release renamed field cust_id to customer_id\"}"
+    },
+    "E3": {
+      "source": "logs",
+      "data": "{\"time\": \"10:05\", \"component\": \"transform\", \"level\": \"ERROR\", \"msg\": \"column 'cust_id' not found\"}"
+    }
+  },
+  "trace": [
+    {
+      "tool": "deps",
+      "query": "",
+      "returned": [
+        "E1"
+      ]
+    },
+    {
+      "tool": "changes",
+      "query": "",
+      "returned": [
+        "E2"
+      ]
+    },
+    {
+      "tool": "logs",
+      "query": "ERROR",
+      "returned": [
+        "E3"
+      ]
+    }
+  ]
+}

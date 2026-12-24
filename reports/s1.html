@@ -1,0 +1,36 @@
+<meta charset=utf-8><body style='font:16px sans-serif;max-width:800px;margin:auto'><h1>s1</h1><h2>The upstream source_api released v2 which renamed the field &#x27;cust_id&#x27; to &#x27;customer_id&#x27;, causing the transform job to fail when it tried to access the missing &#x27;cust_id&#x27; column.</h2><p>Confidence: 0.7</p><ol><li>source_api released v2 renaming &#x27;cust_id&#x27; to &#x27;customer_id&#x27; ['E2']</li><li>transform job attempted to process data expecting &#x27;cust_id&#x27; ['E1']</li><li>transform job failed with column &#x27;cust_id&#x27; not found error ['E3']</li></ol><pre style='white-space:pre-wrap'>{
+  &quot;suspects&quot;: [
+    {
+      &quot;cause&quot;: &quot;API schema change in source_api v2 release renamed &#x27;cust_id&#x27; to &#x27;customer_id&#x27;, breaking the transform job.&quot;,
+      &quot;for&quot;: [
+        &quot;E2&quot;,
+        &quot;E3&quot;
+      ],
+      &quot;against&quot;: []
+    },
+    {
+      &quot;cause&quot;: &quot;Transform job code was updated to look for &#x27;cust_id&#x27; instead of the correct field.&quot;,
+      &quot;for&quot;: [
+        &quot;E3&quot;
+      ],
+      &quot;against&quot;: [
+        &quot;E2&quot;
+      ]
+    }
+  ],
+  &quot;missing&quot;: [],
+  &quot;evidence&quot;: {
+    &quot;E1&quot;: {
+      &quot;source&quot;: &quot;deps&quot;,
+      &quot;data&quot;: &quot;{\&quot;dashboard\&quot;: [\&quot;transform\&quot;], \&quot;transform\&quot;: [\&quot;ingest\&quot;], \&quot;ingest\&quot;: [\&quot;source_api\&quot;]}&quot;
+    },
+    &quot;E2&quot;: {
+      &quot;source&quot;: &quot;changes&quot;,
+      &quot;data&quot;: &quot;{\&quot;time\&quot;: \&quot;09:50\&quot;, \&quot;component\&quot;: \&quot;source_api\&quot;, \&quot;summary\&quot;: \&quot;v2 release renamed field cust_id to customer_id\&quot;}&quot;
+    },
+    &quot;E3&quot;: {
+      &quot;source&quot;: &quot;logs&quot;,
+      &quot;data&quot;: &quot;{\&quot;time\&quot;: \&quot;10:05\&quot;, \&quot;component\&quot;: \&quot;transform\&quot;, \&quot;level\&quot;: \&quot;ERROR\&quot;, \&quot;msg\&quot;: \&quot;column &#x27;cust_id&#x27; not found\&quot;}&quot;
+    }
+  }
+}</pre>

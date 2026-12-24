@@ -1,0 +1,90 @@
+{
+  "action": "verdict",
+  "is_incident": true,
+  "domain": "storage/iam",
+  "severity": "SEV1",
+  "suspects": [
+    {
+      "cause": "IAM role storage.objectCreator was removed from the ingest service account",
+      "for": [
+        "E2",
+        "E3"
+      ],
+      "against": []
+    },
+    {
+      "cause": "Upstream source_api failure preventing ingest from receiving data",
+      "for": [],
+      "against": [
+        "E3"
+      ]
+    }
+  ],
+  "root_cause": "Removal of IAM role storage.objectCreator from the ingest service account causing 403 permission denied errors",
+  "where": "ingest",
+  "causal_chain": [
+    {
+      "step": "IAM role storage.objectCreator removed from service account",
+      "evidence": [
+        "E2"
+      ]
+    },
+    {
+      "step": "Ingest component encountered 403 permission denied writing to raw bucket",
+      "evidence": [
+        "E3"
+      ]
+    },
+    {
+      "step": "Ingest stopped loading data",
+      "evidence": [
+        "E1",
+        "E3"
+      ]
+    }
+  ],
+  "missing": [],
+  "signal": {
+    "alert": "ingest stopped loading"
+  },
+  "confidence": 0.7,
+  "tokens": 629,
+  "tool_calls": 3,
+  "evidence": {
+    "E1": {
+      "source": "deps",
+      "data": "{\"dashboard\": [\"transform\"], \"transform\": [\"ingest\"], \"ingest\": [\"source_api\"]}"
+    },
+    "E2": {
+      "source": "changes",
+      "data": "{\"time\": \"11:00\", \"component\": \"ingest\", \"summary\": \"IAM role storage.objectCreator removed from service account\"}"
+    },
+    "E3": {
+      "source": "logs",
+      "data": "{\"time\": \"11:02\", \"component\": \"ingest\", \"level\": \"ERROR\", \"msg\": \"403 permission denied writing to raw bucket, user <EMAIL> token=<<MASKED>"}"
+    }
+  },
+  "trace": [
+    {
+      "tool": "deps",
+      "query": "",
+      "returned": [
+        "E1"
+      ]
+    },
+    {
+      "tool": "changes",
+      "query": "",
+      "returned": [
+        "E2"
+      ]
+    },
+    {
+      "tool": "logs",
+      "query": "ERROR",
+      "returned": [
+        "E3"
+      ]
+    }
+  ]
+}

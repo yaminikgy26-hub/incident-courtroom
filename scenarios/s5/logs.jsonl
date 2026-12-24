@@ -1,0 +1,3 @@
+{"time": "09:01", "component": "billing_sync", "level": "INFO", "msg": "starting hourly sync"}
+{"time": "09:02", "component": "billing_sync", "level": "ERROR", "msg": "401 Unauthorized calling billing_api: API key expired"}
+{"time": "09:03", "component": "billing_sync", "level": "ERROR", "msg": "billing_sync job failed after 3 retries"}
