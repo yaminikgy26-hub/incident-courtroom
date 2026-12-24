@@ -1,7 +1,7 @@
-<meta charset=utf-8><body style='font:16px sans-serif;max-width:800px;margin:auto'><h1>s1</h1><h2>The upstream source_api released v2 which renamed the field &#x27;cust_id&#x27; to &#x27;customer_id&#x27;, causing the transform job to fail when it tried to access the missing &#x27;cust_id&#x27; column.</h2><p>Confidence: 0.7</p><ol><li>source_api released v2 renaming &#x27;cust_id&#x27; to &#x27;customer_id&#x27; ['E2']</li><li>transform job attempted to process data expecting &#x27;cust_id&#x27; ['E1']</li><li>transform job failed with column &#x27;cust_id&#x27; not found error ['E3']</li></ol><pre style='white-space:pre-wrap'>{
+<meta charset=utf-8><body style='font:16px sans-serif;max-width:800px;margin:auto'><h1>s1</h1><h2>The source_api v2 release renamed &#x27;cust_id&#x27; to &#x27;customer_id&#x27;, causing the transform job to fail with a missing column error.</h2><p>Confidence: 0.7</p><ol><li>source_api released v2 renaming &#x27;cust_id&#x27; to &#x27;customer_id&#x27; ['E2']</li><li>transform job attempted to process data using the old schema and failed due to missing &#x27;cust_id&#x27; ['E1', 'E3']</li></ol><pre style='white-space:pre-wrap'>{
   &quot;suspects&quot;: [
     {
-      &quot;cause&quot;: &quot;API schema change in source_api v2 release renamed &#x27;cust_id&#x27; to &#x27;customer_id&#x27;, breaking the transform job.&quot;,
+      &quot;cause&quot;: &quot;Upstream API field rename (cust_id to customer_id) broke the transformation job expecting the old field.&quot;,
       &quot;for&quot;: [
         &quot;E2&quot;,
         &quot;E3&quot;
@@ -9,7 +9,7 @@
       &quot;against&quot;: []
     },
     {
-      &quot;cause&quot;: &quot;Transform job code was updated to look for &#x27;cust_id&#x27; instead of the correct field.&quot;,
+      &quot;cause&quot;: &quot;Transformation job configuration was prematurely updated to expect &#x27;customer_id&#x27; before the source API was ready.&quot;,
       &quot;for&quot;: [
         &quot;E3&quot;
       ],

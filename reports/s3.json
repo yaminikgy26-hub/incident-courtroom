@@ -1,54 +1,56 @@
 {
   "action": "verdict",
-  "is_incident": true,
-  "domain": "data",
-  "severity": "SEV2",
+  "is_incident": false,
+  "domain": "data_pipeline",
+  "severity": "NONE",
   "suspects": [
     {
-      "cause": "Upstream source API failure or rate limiting resulting in fewer ingested rows",
+      "cause": "Partner offices closed for holiday resulting in lower row count",
       "for": [
-        "E1"
+        "E2"
       ],
       "against": []
     },
     {
-      "cause": "Transform logic filtering out more rows than usual",
-      "for": [
-        "E1"
-      ],
-      "against": []
+      "cause": "Upstream source API data loss or truncation",
+      "for": [],
+      "against": [
+        "E2"
+      ]
     }
   ],
-  "root_cause": "Lower than usual row count originating from source_api ingestion or transform filtering.",
-  "where": "source_api / transform pipeline",
+  "root_cause": "Scheduled holiday closure of partner offices reduced data generation at the source.",
+  "where": "ingest",
   "causal_chain": [
     {
-      "step": "Source API provided fewer records or ingest/transform dropped rows",
+      "step": "Partner offices closed for holiday",
       "evidence": [
-        "E1"
+        "E2"
       ]
     },
     {
-      "step": "Dashboard reflected the lower row count",
+      "step": "Ingest component successfully ran with lower volume",
       "evidence": [
-        "E1"
+        "E1",
+        "E2"
       ]
     }
   ],
-  "missing": [
-    "logs",
-    "metrics"
-  ],
+  "missing": [],
   "signal": {
     "alert": "row count lower than usual"
   },
-  "confidence": 0.4,
-  "tokens": 491,
-  "tool_calls": 3,
+  "confidence": 0.5,
+  "tokens": 791,
+  "tool_calls": 4,
   "evidence": {
     "E1": {
       "source": "deps",
       "data": "{\"dashboard\": [\"transform\"], \"transform\": [\"ingest\"], \"ingest\": [\"source_api\"]}"
+    },
+    "E2": {
+      "source": "logs",
+      "data": "{\"time\": \"06:00\", \"component\": \"ingest\", \"level\": \"INFO\", \"msg\": \"holiday calendar: partner offices closed, run succeeded\"}"
     }
   },
   "trace": [
@@ -68,6 +70,13 @@
       "tool": "logs",
       "query": "ERROR",
       "returned": []
+    },
+    {
+      "tool": "logs",
+      "query": "",
+      "returned": [
+        "E2"
+      ]
     }
   ]
 }

@@ -1,19 +1,21 @@
 {
   "action": "verdict",
   "is_incident": true,
-  "domain": "api",
+  "domain": "API/Data Ingestion",
   "severity": "SEV2",
   "suspects": [
     {
-      "cause": "Parallel workers increased from 4 to 40 in the ingest component, causing rate limit (429) errors on the source_api",
+      "cause": "Parallel workers increased from 4 to 40, overwhelming the source_api and causing 429 rate limit errors",
       "for": [
         "E2",
         "E3"
       ],
-      "against": []
+      "against": [
+        "E4"
+      ]
     },
     {
-      "cause": "Upstream source API inherent capacity reduction",
+      "cause": "Upstream source_api rate limiting independent of internal changes",
       "for": [
         "E3"
       ],
@@ -22,31 +24,35 @@
       ]
     }
   ],
-  "root_cause": "Increasing parallel workers from 4 to 40 in the ingest component flooded the source_api, resulting in 429 rate limit exceeded errors and a high API error rate",
-  "where": "ingest / source_api",
+  "root_cause": "Increasing parallel workers in the ingest component from 4 to 40 caused excessive request rates, leading to 429 rate limit errors from the source_api.",
+  "where": "ingest component / source_api",
   "causal_chain": [
     {
-      "step": "Parallel workers in ingest component increased from 4 to 40",
+      "step": "Parallel workers increased from 4 to 40 in the ingest component",
       "evidence": [
         "E2"
       ]
     },
     {
-      "step": "Ingest component increased load on source_api, exceeding rate limits",
+      "step": "Ingest component requests data from source_api at a much higher frequency",
       "evidence": [
         "E1",
+        "E2"
+      ]
+    },
+    {
+      "step": "Source API returns 429 rate limit exceeded errors",
+      "evidence": [
         "E3"
       ]
     }
   ],
-  "missing": [
-    "Metrics on exact request volume before and after 14:00"
-  ],
+  "missing": [],
   "signal": {
     "alert": "API error rate high"
   },
-  "confidence": 0.65,
-  "tokens": 614,
+  "confidence": 0.55,
+  "tokens": 714,
   "tool_calls": 3,
   "evidence": {
     "E1": {

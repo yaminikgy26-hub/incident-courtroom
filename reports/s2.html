@@ -1,4 +1,4 @@
-<meta charset=utf-8><body style='font:16px sans-serif;max-width:800px;margin:auto'><h1>s2</h1><h2>Removal of IAM role storage.objectCreator from the ingest service account causing 403 permission denied errors</h2><p>Confidence: 0.7</p><ol><li>IAM role storage.objectCreator removed from service account ['E2']</li><li>Ingest component encountered 403 permission denied writing to raw bucket ['E3']</li><li>Ingest stopped loading data ['E1', 'E3']</li></ol><pre style='white-space:pre-wrap'>{
+<meta charset=utf-8><body style='font:16px sans-serif;max-width:800px;margin:auto'><h1>s2</h1><h2>Removal of storage.objectCreator IAM role from the ingest service account causing 403 permission denied errors when writing to the raw bucket.</h2><p>Confidence: 0.7</p><ol><li>IAM role storage.objectCreator was removed from the ingest component service account ['E2']</li><li>Ingest component encountered 403 permission denied when trying to write to the raw bucket ['E3']</li></ol><pre style='white-space:pre-wrap'>{
   &quot;suspects&quot;: [
     {
       &quot;cause&quot;: &quot;IAM role storage.objectCreator was removed from the ingest service account&quot;,
@@ -9,7 +9,7 @@
       &quot;against&quot;: []
     },
     {
-      &quot;cause&quot;: &quot;Upstream source_api failure preventing ingest from receiving data&quot;,
+      &quot;cause&quot;: &quot;Upstream source_api failure preventing ingest data load&quot;,
       &quot;for&quot;: [],
       &quot;against&quot;: [
         &quot;E3&quot;

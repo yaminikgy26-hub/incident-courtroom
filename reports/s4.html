@@ -1,15 +1,17 @@
-<meta charset=utf-8><body style='font:16px sans-serif;max-width:800px;margin:auto'><h1>s4</h1><h2>Increasing parallel workers from 4 to 40 in the ingest component flooded the source_api, resulting in 429 rate limit exceeded errors and a high API error rate</h2><p>Confidence: 0.65</p><ol><li>Parallel workers in ingest component increased from 4 to 40 ['E2']</li><li>Ingest component increased load on source_api, exceeding rate limits ['E1', 'E3']</li></ol><pre style='white-space:pre-wrap'>{
+<meta charset=utf-8><body style='font:16px sans-serif;max-width:800px;margin:auto'><h1>s4</h1><h2>Increasing parallel workers in the ingest component from 4 to 40 caused excessive request rates, leading to 429 rate limit errors from the source_api.</h2><p>Confidence: 0.55</p><ol><li>Parallel workers increased from 4 to 40 in the ingest component ['E2']</li><li>Ingest component requests data from source_api at a much higher frequency ['E1', 'E2']</li><li>Source API returns 429 rate limit exceeded errors ['E3']</li></ol><pre style='white-space:pre-wrap'>{
   &quot;suspects&quot;: [
     {
-      &quot;cause&quot;: &quot;Parallel workers increased from 4 to 40 in the ingest component, causing rate limit (429) errors on the source_api&quot;,
+      &quot;cause&quot;: &quot;Parallel workers increased from 4 to 40, overwhelming the source_api and causing 429 rate limit errors&quot;,
       &quot;for&quot;: [
         &quot;E2&quot;,
         &quot;E3&quot;
       ],
-      &quot;against&quot;: []
+      &quot;against&quot;: [
+        &quot;E4&quot;
+      ]
     },
     {
-      &quot;cause&quot;: &quot;Upstream source API inherent capacity reduction&quot;,
+      &quot;cause&quot;: &quot;Upstream source_api rate limiting independent of internal changes&quot;,
       &quot;for&quot;: [
         &quot;E3&quot;
       ],
@@ -18,9 +20,7 @@
       ]
     }
   ],
-  &quot;missing&quot;: [
-    &quot;Metrics on exact request volume before and after 14:00&quot;
-  ],
+  &quot;missing&quot;: [],
   &quot;evidence&quot;: {
     &quot;E1&quot;: {
       &quot;source&quot;: &quot;deps&quot;,

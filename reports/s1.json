@@ -5,7 +5,7 @@
   "severity": "SEV2",
   "suspects": [
     {
-      "cause": "API schema change in source_api v2 release renamed 'cust_id' to 'customer_id', breaking the transform job.",
+      "cause": "Upstream API field rename (cust_id to customer_id) broke the transformation job expecting the old field.",
       "for": [
         "E2",
         "E3"
@@ -13,7 +13,7 @@
       "against": []
     },
     {
-      "cause": "Transform job code was updated to look for 'cust_id' instead of the correct field.",
+      "cause": "Transformation job configuration was prematurely updated to expect 'customer_id' before the source API was ready.",
       "for": [
         "E3"
       ],
@@ -22,7 +22,7 @@
       ]
     }
   ],
-  "root_cause": "The upstream source_api released v2 which renamed the field 'cust_id' to 'customer_id', causing the transform job to fail when it tried to access the missing 'cust_id' column.",
+  "root_cause": "The source_api v2 release renamed 'cust_id' to 'customer_id', causing the transform job to fail with a missing column error.",
   "where": "transform",
   "causal_chain": [
     {
@@ -32,14 +32,9 @@
       ]
     },
     {
-      "step": "transform job attempted to process data expecting 'cust_id'",
+      "step": "transform job attempted to process data using the old schema and failed due to missing 'cust_id'",
       "evidence": [
-        "E1"
-      ]
-    },
-    {
-      "step": "transform job failed with column 'cust_id' not found error",
-      "evidence": [
+        "E1",
         "E3"
       ]
     }
@@ -49,7 +44,7 @@
     "alert": "transform job failed"
   },
   "confidence": 0.7,
-  "tokens": 646,
+  "tokens": 616,
   "tool_calls": 3,
   "evidence": {
     "E1": {

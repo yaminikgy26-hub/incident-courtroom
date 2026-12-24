@@ -2,7 +2,7 @@
   "action": "verdict",
   "is_incident": true,
   "domain": "storage/iam",
-  "severity": "SEV1",
+  "severity": "SEV2",
   "suspects": [
     {
       "cause": "IAM role storage.objectCreator was removed from the ingest service account",
@@ -13,32 +13,25 @@
       "against": []
     },
     {
-      "cause": "Upstream source_api failure preventing ingest from receiving data",
+      "cause": "Upstream source_api failure preventing ingest data load",
       "for": [],
       "against": [
         "E3"
       ]
     }
   ],
-  "root_cause": "Removal of IAM role storage.objectCreator from the ingest service account causing 403 permission denied errors",
+  "root_cause": "Removal of storage.objectCreator IAM role from the ingest service account causing 403 permission denied errors when writing to the raw bucket.",
   "where": "ingest",
   "causal_chain": [
     {
-      "step": "IAM role storage.objectCreator removed from service account",
+      "step": "IAM role storage.objectCreator was removed from the ingest component service account",
       "evidence": [
         "E2"
       ]
     },
     {
-      "step": "Ingest component encountered 403 permission denied writing to raw bucket",
+      "step": "Ingest component encountered 403 permission denied when trying to write to the raw bucket",
       "evidence": [
-        "E3"
-      ]
-    },
-    {
-      "step": "Ingest stopped loading data",
-      "evidence": [
-        "E1",
         "E3"
       ]
     }
@@ -48,7 +41,7 @@
     "alert": "ingest stopped loading"
   },
   "confidence": 0.7,
-  "tokens": 629,
+  "tokens": 611,
   "tool_calls": 3,
   "evidence": {
     "E1": {
