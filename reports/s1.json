@@ -1,11 +1,11 @@
 {
   "action": "verdict",
   "is_incident": true,
-  "domain": "data_pipeline",
+  "domain": "data engineering",
   "severity": "SEV2",
   "suspects": [
     {
-      "cause": "Upstream API field rename (cust_id to customer_id) broke the transformation job expecting the old field.",
+      "cause": "Upstream API v2 release renamed field cust_id to customer_id, breaking the transform job expecting cust_id.",
       "for": [
         "E2",
         "E3"
@@ -13,29 +13,28 @@
       "against": []
     },
     {
-      "cause": "Transformation job configuration was prematurely updated to expect 'customer_id' before the source API was ready.",
-      "for": [
-        "E3"
-      ],
+      "cause": "Transform job code was updated to query customer_id before the upstream API was ready.",
+      "for": [],
       "against": [
-        "E2"
+        "E2",
+        "E3"
       ]
     }
   ],
-  "root_cause": "The source_api v2 release renamed 'cust_id' to 'customer_id', causing the transform job to fail with a missing column error.",
-  "where": "transform",
+  "root_cause": "The source_api v2 release renamed the field 'cust_id' to 'customer_id', causing the transform job to fail when it tried to reference 'cust_id'.",
+  "where": "transform component / source_api integration",
   "causal_chain": [
     {
-      "step": "source_api released v2 renaming 'cust_id' to 'customer_id'",
+      "step": "source_api released v2, renaming field cust_id to customer_id",
       "evidence": [
         "E2"
       ]
     },
     {
-      "step": "transform job attempted to process data using the old schema and failed due to missing 'cust_id'",
+      "step": "transform job attempted to run and failed with column 'cust_id' not found",
       "evidence": [
-        "E1",
-        "E3"
+        "E3",
+        "E6"
       ]
     }
   ],
@@ -44,8 +43,8 @@
     "alert": "transform job failed"
   },
   "confidence": 0.7,
-  "tokens": 616,
-  "tool_calls": 3,
+  "tokens": 802,
+  "tool_calls": 6,
   "evidence": {
     "E1": {
       "source": "deps",
@@ -58,6 +57,18 @@
     "E3": {
       "source": "logs",
       "data": "{\"time\": \"10:05\", \"component\": \"transform\", \"level\": \"ERROR\", \"msg\": \"column 'cust_id' not found\"}"
+    },
+    "E4": {
+      "source": "metrics",
+      "data": "run,rows_loaded | 1,100"
+    },
+    "E5": {
+      "source": "metrics",
+      "data": "run,rows_loaded | 2,100"
+    },
+    "E6": {
+      "source": "metrics",
+      "data": "run,rows_loaded | 3,0"
     }
   },
   "trace": [
@@ -81,6 +92,27 @@
       "returned": [
         "E3"
       ]
+    },
+    {
+      "tool": "logs",
+      "query": "",
+      "returned": [
+        "E3"
+      ]
+    },
+    {
+      "tool": "metrics",
+      "query": "",
+      "returned": [
+        "E4",
+        "E5",
+        "E6"
+      ]
+    },
+    {
+      "tool": "history",
+      "query": "",
+      "returned": []
     }
   ]
 }

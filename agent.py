@@ -3,7 +3,7 @@ import argparse, csv, html, json, os, re, statistics, urllib.request
 from pathlib import Path
 
 MASK = [(r"[\w.+-]+@[\w-]+\.[\w.]+", "<EMAIL>"),
-        (r"(?i)(password|secret|token|api[_-]?key)(\W{1,3})[^\s\"',}]+", r"\1\2<MASKED>"),
+        (r"""(?i)(password|secret|token|api[_-]?key)(\W{1,3})(?!MASKED)[^\s\\"',}<>]+""", r"\1\2<MASKED>"),
         (r"\b\d{10,16}\b", "<NUMBER>")]
 def mask(t):
     for p, r in MASK: t = re.sub(p, r, t)
@@ -47,6 +47,7 @@ Put at least 2 competing suspects, best first. Look for evidence AGAINST your fa
 def investigate(ev, signal, ask=llm, steps=8):
     seen = {s: ev.read(s) for s in ("deps", "changes")}
     seen["logs"] = ev.read("logs", "ERROR")
+    seen.update({"recent_logs": ev.read("logs"), "metrics": ev.read("metrics"), "history": ev.read("history")})
     note, tokens = "", 0
     for i in range(steps):
         v, t = ask(SYSTEM, f"SIGNAL: {mask(json.dumps(signal))}\nEVIDENCE: {json.dumps(seen)}\n{note}"
@@ -104,7 +105,7 @@ def run(folder, use_llm):
     out = Path("reports"); out.mkdir(exist_ok=True); name = ev.dir.name
     text = mask(json.dumps(v, indent=2)); (out/f"{name}.json").write_text(text)
     (out/f"{name}.html").write_text("<meta charset=utf-8><body style='font:16px sans-serif;max-width:800px;margin:auto'>"
-        f"<h1>{html.escape(name)}</h1><h2>{html.escape(str(v.get('root_cause')))}</h2><p>Confidence: {v['confidence']}</p><ol>"
+        f"<h1>{html.escape(name)}</h1><h2>{html.escape(str(v.get('root_cause')))}</h2><p>Incident: {v.get('is_incident')} | Domain: {html.escape(str(v.get('domain')))} | Severity: {html.escape(str(v.get('severity')))} | Where: {html.escape(str(v.get('where')))} | Confidence: {v['confidence']}</p><ol>"
         + "".join(f"<li>{html.escape(c['step'])} {c['evidence']}</li>" for c in v.get("causal_chain", []))
         + f"</ol><pre style='white-space:pre-wrap'>{html.escape(mask(json.dumps({k: v.get(k) for k in ('suspects','missing','evidence')}, indent=2)))}</pre>")
     print(f"{name}: incident={v.get('is_incident')} conf={v['confidence']} | {v.get('root_cause')}")

@@ -1,7 +1,7 @@
-<meta charset=utf-8><body style='font:16px sans-serif;max-width:800px;margin:auto'><h1>s1</h1><h2>The source_api v2 release renamed &#x27;cust_id&#x27; to &#x27;customer_id&#x27;, causing the transform job to fail with a missing column error.</h2><p>Confidence: 0.7</p><ol><li>source_api released v2 renaming &#x27;cust_id&#x27; to &#x27;customer_id&#x27; ['E2']</li><li>transform job attempted to process data using the old schema and failed due to missing &#x27;cust_id&#x27; ['E1', 'E3']</li></ol><pre style='white-space:pre-wrap'>{
+<meta charset=utf-8><body style='font:16px sans-serif;max-width:800px;margin:auto'><h1>s1</h1><h2>The source_api v2 release renamed the field &#x27;cust_id&#x27; to &#x27;customer_id&#x27;, causing the transform job to fail when it tried to reference &#x27;cust_id&#x27;.</h2><p>Incident: True | Domain: data engineering | Severity: SEV2 | Where: transform component / source_api integration | Confidence: 0.7</p><ol><li>source_api released v2, renaming field cust_id to customer_id ['E2']</li><li>transform job attempted to run and failed with column &#x27;cust_id&#x27; not found ['E3', 'E6']</li></ol><pre style='white-space:pre-wrap'>{
   &quot;suspects&quot;: [
     {
-      &quot;cause&quot;: &quot;Upstream API field rename (cust_id to customer_id) broke the transformation job expecting the old field.&quot;,
+      &quot;cause&quot;: &quot;Upstream API v2 release renamed field cust_id to customer_id, breaking the transform job expecting cust_id.&quot;,
       &quot;for&quot;: [
         &quot;E2&quot;,
         &quot;E3&quot;
@@ -9,12 +9,11 @@
       &quot;against&quot;: []
     },
     {
-      &quot;cause&quot;: &quot;Transformation job configuration was prematurely updated to expect &#x27;customer_id&#x27; before the source API was ready.&quot;,
-      &quot;for&quot;: [
-        &quot;E3&quot;
-      ],
+      &quot;cause&quot;: &quot;Transform job code was updated to query customer_id before the upstream API was ready.&quot;,
+      &quot;for&quot;: [],
       &quot;against&quot;: [
-        &quot;E2&quot;
+        &quot;E2&quot;,
+        &quot;E3&quot;
       ]
     }
   ],
@@ -31,6 +30,18 @@
     &quot;E3&quot;: {
       &quot;source&quot;: &quot;logs&quot;,
       &quot;data&quot;: &quot;{\&quot;time\&quot;: \&quot;10:05\&quot;, \&quot;component\&quot;: \&quot;transform\&quot;, \&quot;level\&quot;: \&quot;ERROR\&quot;, \&quot;msg\&quot;: \&quot;column &#x27;cust_id&#x27; not found\&quot;}&quot;
+    },
+    &quot;E4&quot;: {
+      &quot;source&quot;: &quot;metrics&quot;,
+      &quot;data&quot;: &quot;run,rows_loaded | 1,100&quot;
+    },
+    &quot;E5&quot;: {
+      &quot;source&quot;: &quot;metrics&quot;,
+      &quot;data&quot;: &quot;run,rows_loaded | 2,100&quot;
+    },
+    &quot;E6&quot;: {
+      &quot;source&quot;: &quot;metrics&quot;,
+      &quot;data&quot;: &quot;run,rows_loaded | 3,0&quot;
     }
   }
 }</pre>

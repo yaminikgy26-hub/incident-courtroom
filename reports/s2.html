@@ -1,16 +1,19 @@
-<meta charset=utf-8><body style='font:16px sans-serif;max-width:800px;margin:auto'><h1>s2</h1><h2>Removal of storage.objectCreator IAM role from the ingest service account causing 403 permission denied errors when writing to the raw bucket.</h2><p>Confidence: 0.7</p><ol><li>IAM role storage.objectCreator was removed from the ingest component service account ['E2']</li><li>Ingest component encountered 403 permission denied when trying to write to the raw bucket ['E3']</li></ol><pre style='white-space:pre-wrap'>{
+<meta charset=utf-8><body style='font:16px sans-serif;max-width:800px;margin:auto'><h1>s2</h1><h2>Removal of storage.objectCreator IAM role from the ingest service account.</h2><p>Incident: True | Domain: storage/iam | Severity: SEV2 | Where: ingest | Confidence: 0.9</p><ol><li>IAM role storage.objectCreator removed from service account ['E2']</li><li>ingest fails with 403 permission denied writing to raw bucket ['E3']</li><li>ingest stops loading data (rows_loaded dropped to 0) ['E6']</li></ol><pre style='white-space:pre-wrap'>{
   &quot;suspects&quot;: [
     {
-      &quot;cause&quot;: &quot;IAM role storage.objectCreator was removed from the ingest service account&quot;,
+      &quot;cause&quot;: &quot;IAM role storage.objectCreator was removed from the ingest service account, causing permission denied errors when writing to the raw bucket.&quot;,
       &quot;for&quot;: [
         &quot;E2&quot;,
-        &quot;E3&quot;
+        &quot;E3&quot;,
+        &quot;E6&quot;
       ],
       &quot;against&quot;: []
     },
     {
-      &quot;cause&quot;: &quot;Upstream source_api failure preventing ingest data load&quot;,
-      &quot;for&quot;: [],
+      &quot;cause&quot;: &quot;Upstream source_api failure preventing ingest from receiving data.&quot;,
+      &quot;for&quot;: [
+        &quot;E1&quot;
+      ],
       &quot;against&quot;: [
         &quot;E3&quot;
       ]
@@ -28,7 +31,19 @@
     },
     &quot;E3&quot;: {
       &quot;source&quot;: &quot;logs&quot;,
-      &quot;data&quot;: &quot;{\&quot;time\&quot;: \&quot;11:02\&quot;, \&quot;component\&quot;: \&quot;ingest\&quot;, \&quot;level\&quot;: \&quot;ERROR\&quot;, \&quot;msg\&quot;: \&quot;403 permission denied writing to raw bucket, user &lt;EMAIL&gt; token=&lt;&lt;MASKED&gt;&quot;}&quot;
+      &quot;data&quot;: &quot;{\&quot;time\&quot;: \&quot;11:02\&quot;, \&quot;component\&quot;: \&quot;ingest\&quot;, \&quot;level\&quot;: \&quot;ERROR\&quot;, \&quot;msg\&quot;: \&quot;403 permission denied writing to raw bucket, user &lt;EMAIL&gt; token=&lt;MASKED&gt;\&quot;}&quot;
+    },
+    &quot;E4&quot;: {
+      &quot;source&quot;: &quot;metrics&quot;,
+      &quot;data&quot;: &quot;run,rows_loaded | 1,100&quot;
+    },
+    &quot;E5&quot;: {
+      &quot;source&quot;: &quot;metrics&quot;,
+      &quot;data&quot;: &quot;run,rows_loaded | 2,100&quot;
+    },
+    &quot;E6&quot;: {
+      &quot;source&quot;: &quot;metrics&quot;,
+      &quot;data&quot;: &quot;run,rows_loaded | 3,0&quot;
     }
   }
 }</pre>

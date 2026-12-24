@@ -1,38 +1,48 @@
 {
   "action": "verdict",
   "is_incident": false,
-  "domain": "data_pipeline",
+  "domain": "data pipeline",
   "severity": "NONE",
   "suspects": [
     {
-      "cause": "Partner offices closed for holiday resulting in lower row count",
+      "cause": "Partner offices closed for a holiday leading to naturally lower row counts",
       "for": [
-        "E2"
+        "E2",
+        "E3",
+        "E4",
+        "E5"
       ],
       "against": []
     },
     {
-      "cause": "Upstream source API data loss or truncation",
-      "for": [],
+      "cause": "Upstream source API data loss or ingestion failure",
+      "for": [
+        "E1",
+        "E3",
+        "E4",
+        "E5"
+      ],
       "against": [
         "E2"
       ]
     }
   ],
-  "root_cause": "Scheduled holiday closure of partner offices reduced data generation at the source.",
+  "root_cause": "Scheduled ingestion ran successfully during a holiday when partner offices were closed, which is expected behavior resulting in fewer rows.",
   "where": "ingest",
   "causal_chain": [
     {
-      "step": "Partner offices closed for holiday",
+      "step": "Partner offices were closed for a holiday",
       "evidence": [
         "E2"
       ]
     },
     {
-      "step": "Ingest component successfully ran with lower volume",
+      "step": "Ingest pipeline ran successfully with fewer rows available from the source",
       "evidence": [
-        "E1",
-        "E2"
+        "E2",
+        "E3",
+        "E4",
+        "E5"
       ]
     }
   ],
@@ -40,9 +50,9 @@
   "signal": {
     "alert": "row count lower than usual"
   },
-  "confidence": 0.5,
-  "tokens": 791,
-  "tool_calls": 4,
+  "confidence": 0.7,
+  "tokens": 638,
+  "tool_calls": 6,
   "evidence": {
     "E1": {
       "source": "deps",
@@ -51,6 +61,18 @@
     "E2": {
       "source": "logs",
       "data": "{\"time\": \"06:00\", \"component\": \"ingest\", \"level\": \"INFO\", \"msg\": \"holiday calendar: partner offices closed, run succeeded\"}"
+    },
+    "E3": {
+      "source": "metrics",
+      "data": "run,rows_loaded | 1,100"
+    },
+    "E4": {
+      "source": "metrics",
+      "data": "run,rows_loaded | 2,98"
+    },
+    "E5": {
+      "source": "metrics",
+      "data": "run,rows_loaded | 3,60"
     }
   },
   "trace": [
@@ -77,6 +99,20 @@
       "returned": [
         "E2"
       ]
+    },
+    {
+      "tool": "metrics",
+      "query": "",
+      "returned": [
+        "E3",
+        "E4",
+        "E5"
+      ]
+    },
+    {
+      "tool": "history",
+      "query": "",
+      "returned": []
     }
   ]
 }

@@ -1,11 +1,11 @@
 {
   "action": "verdict",
   "is_incident": true,
-  "domain": "authentication",
+  "domain": "billing",
   "severity": "SEV2",
   "suspects": [
     {
-      "cause": "API key for billing_api expired and replacement key not deployed",
+      "cause": "API key billing_key_v1 expired and replacement key was not deployed",
       "for": [
         "E2",
         "E3"
@@ -13,34 +13,35 @@
       "against": []
     },
     {
-      "cause": "billing_sync misconfiguration leading to invalid token <MASKED>",
-      "for": [
-        "E3"
-      ],
+      "cause": "billing_sync application logic error causing incorrect auth headers",
+      "for": [],
       "against": [
-        "E2"
+        "E2",
+        "E3"
       ]
     }
   ],
-  "root_cause": "API key billing_key_v1 reached 90-day expiry without a replacement key being deployed",
-  "where": "billing_api",
+  "root_cause": "The API key used by billing_sync to authenticate with billing_api reached its 90-day expiry and a replacement key was not deployed.",
+  "where": "billing_api / billing_sync integration",
   "causal_chain": [
     {
-      "step": "API key billing_key_v1 reached 90-day expiry without replacement key deployed",
+      "step": "API key billing_key_v1 reached its 90-day expiry without a replacement key deployed",
       "evidence": [
         "E2"
       ]
     },
     {
-      "step": "billing_sync received 401 Unauthorized calling billing_api due to expired API key",
+      "step": "billing_sync received 401 Unauthorized errors when calling billing_api due to the expired key",
       "evidence": [
-        "E3"
+        "E3",
+        "E5"
       ]
     },
     {
-      "step": "billing_sync job failed after 3 retries causing error rate spike",
+      "step": "billing_sync job failed after retries and loaded zero rows",
       "evidence": [
-        "E4"
+        "E4",
+        "E8"
       ]
     }
   ],
@@ -49,8 +50,8 @@
     "alert": "billing_sync 401 error rate spike"
   },
   "confidence": 0.7,
-  "tokens": 704,
-  "tool_calls": 3,
+  "tokens": 1004,
+  "tool_calls": 6,
   "evidence": {
     "E1": {
       "source": "deps",
@@ -67,6 +68,22 @@
     "E4": {
       "source": "logs",
       "data": "{\"time\": \"09:03\", \"component\": \"billing_sync\", \"level\": \"ERROR\", \"msg\": \"billing_sync job failed after 3 retries\"}"
+    },
+    "E5": {
+      "source": "logs",
+      "data": "{\"time\": \"09:01\", \"component\": \"billing_sync\", \"level\": \"INFO\", \"msg\": \"starting hourly sync\"}"
+    },
+    "E6": {
+      "source": "metrics",
+      "data": "run,rows_loaded | 1,100"
+    },
+    "E7": {
+      "source": "metrics",
+      "data": "run,rows_loaded | 2,100"
+    },
+    "E8": {
+      "source": "metrics",
+      "data": "run,rows_loaded | 3,0"
     }
   },
   "trace": [
@@ -91,6 +108,29 @@
         "E3",
         "E4"
       ]
+    },
+    {
+      "tool": "logs",
+      "query": "",
+      "returned": [
+        "E5",
+        "E3",
+        "E4"
+      ]
+    },
+    {
+      "tool": "metrics",
+      "query": "",
+      "returned": [
+        "E6",
+        "E7",
+        "E8"
+      ]
+    },
+    {
+      "tool": "history",
+      "query": "",
+      "returned": []
     }
   ]
 }

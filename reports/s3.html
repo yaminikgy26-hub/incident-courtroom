@@ -1,15 +1,23 @@
-<meta charset=utf-8><body style='font:16px sans-serif;max-width:800px;margin:auto'><h1>s3</h1><h2>Scheduled holiday closure of partner offices reduced data generation at the source.</h2><p>Confidence: 0.5</p><ol><li>Partner offices closed for holiday ['E2']</li><li>Ingest component successfully ran with lower volume ['E1', 'E2']</li></ol><pre style='white-space:pre-wrap'>{
+<meta charset=utf-8><body style='font:16px sans-serif;max-width:800px;margin:auto'><h1>s3</h1><h2>Scheduled ingestion ran successfully during a holiday when partner offices were closed, which is expected behavior resulting in fewer rows.</h2><p>Incident: False | Domain: data pipeline | Severity: NONE | Where: ingest | Confidence: 0.7</p><ol><li>Partner offices were closed for a holiday ['E2']</li><li>Ingest pipeline ran successfully with fewer rows available from the source ['E2', 'E3', 'E4', 'E5']</li></ol><pre style='white-space:pre-wrap'>{
   &quot;suspects&quot;: [
     {
-      &quot;cause&quot;: &quot;Partner offices closed for holiday resulting in lower row count&quot;,
+      &quot;cause&quot;: &quot;Partner offices closed for a holiday leading to naturally lower row counts&quot;,
       &quot;for&quot;: [
-        &quot;E2&quot;
+        &quot;E2&quot;,
+        &quot;E3&quot;,
+        &quot;E4&quot;,
+        &quot;E5&quot;
       ],
       &quot;against&quot;: []
     },
     {
-      &quot;cause&quot;: &quot;Upstream source API data loss or truncation&quot;,
-      &quot;for&quot;: [],
+      &quot;cause&quot;: &quot;Upstream source API data loss or ingestion failure&quot;,
+      &quot;for&quot;: [
+        &quot;E1&quot;,
+        &quot;E3&quot;,
+        &quot;E4&quot;,
+        &quot;E5&quot;
+      ],
       &quot;against&quot;: [
         &quot;E2&quot;
       ]
@@ -24,6 +32,18 @@
     &quot;E2&quot;: {
       &quot;source&quot;: &quot;logs&quot;,
       &quot;data&quot;: &quot;{\&quot;time\&quot;: \&quot;06:00\&quot;, \&quot;component\&quot;: \&quot;ingest\&quot;, \&quot;level\&quot;: \&quot;INFO\&quot;, \&quot;msg\&quot;: \&quot;holiday calendar: partner offices closed, run succeeded\&quot;}&quot;
+    },
+    &quot;E3&quot;: {
+      &quot;source&quot;: &quot;metrics&quot;,
+      &quot;data&quot;: &quot;run,rows_loaded | 1,100&quot;
+    },
+    &quot;E4&quot;: {
+      &quot;source&quot;: &quot;metrics&quot;,
+      &quot;data&quot;: &quot;run,rows_loaded | 2,98&quot;
+    },
+    &quot;E5&quot;: {
+      &quot;source&quot;: &quot;metrics&quot;,
+      &quot;data&quot;: &quot;run,rows_loaded | 3,60&quot;
     }
   }
 }</pre>

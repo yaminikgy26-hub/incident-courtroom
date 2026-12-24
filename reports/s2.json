@@ -5,34 +5,43 @@
   "severity": "SEV2",
   "suspects": [
     {
-      "cause": "IAM role storage.objectCreator was removed from the ingest service account",
+      "cause": "IAM role storage.objectCreator was removed from the ingest service account, causing permission denied errors when writing to the raw bucket.",
       "for": [
         "E2",
-        "E3"
+        "E3",
+        "E6"
       ],
       "against": []
     },
     {
-      "cause": "Upstream source_api failure preventing ingest data load",
-      "for": [],
+      "cause": "Upstream source_api failure preventing ingest from receiving data.",
+      "for": [
+        "E1"
+      ],
       "against": [
         "E3"
       ]
     }
   ],
-  "root_cause": "Removal of storage.objectCreator IAM role from the ingest service account causing 403 permission denied errors when writing to the raw bucket.",
+  "root_cause": "Removal of storage.objectCreator IAM role from the ingest service account.",
   "where": "ingest",
   "causal_chain": [
     {
-      "step": "IAM role storage.objectCreator was removed from the ingest component service account",
+      "step": "IAM role storage.objectCreator removed from service account",
       "evidence": [
         "E2"
       ]
     },
     {
-      "step": "Ingest component encountered 403 permission denied when trying to write to the raw bucket",
+      "step": "ingest fails with 403 permission denied writing to raw bucket",
       "evidence": [
         "E3"
+      ]
+    },
+    {
+      "step": "ingest stops loading data (rows_loaded dropped to 0)",
+      "evidence": [
+        "E6"
       ]
     }
   ],
@@ -40,9 +49,9 @@
   "signal": {
     "alert": "ingest stopped loading"
   },
-  "confidence": 0.7,
-  "tokens": 611,
-  "tool_calls": 3,
+  "confidence": 0.9,
+  "tokens": 703,
+  "tool_calls": 6,
   "evidence": {
     "E1": {
       "source": "deps",
@@ -54,7 +63,19 @@
     },
     "E3": {
       "source": "logs",
-      "data": "{\"time\": \"11:02\", \"component\": \"ingest\", \"level\": \"ERROR\", \"msg\": \"403 permission denied writing to raw bucket, user <EMAIL> token=<<MASKED>"}"
+      "data": "{\"time\": \"11:02\", \"component\": \"ingest\", \"level\": \"ERROR\", \"msg\": \"403 permission denied writing to raw bucket, user <EMAIL> token=<MASKED>\"}"
+    },
+    "E4": {
+      "source": "metrics",
+      "data": "run,rows_loaded | 1,100"
+    },
+    "E5": {
+      "source": "metrics",
+      "data": "run,rows_loaded | 2,100"
+    },
+    "E6": {
+      "source": "metrics",
+      "data": "run,rows_loaded | 3,0"
     }
   },
   "trace": [
@@ -78,6 +99,27 @@
       "returned": [
         "E3"
       ]
+    },
+    {
+      "tool": "logs",
+      "query": "",
+      "returned": [
+        "E3"
+      ]
+    },
+    {
+      "tool": "metrics",
+      "query": "",
+      "returned": [
+        "E4",
+        "E5",
+        "E6"
+      ]
+    },
+    {
+      "tool": "history",
+      "query": "",
+      "returned": []
     }
   ]
 }
