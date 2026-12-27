@@ -1,4 +1,4 @@
-<meta charset=utf-8><body style='font:16px sans-serif;max-width:800px;margin:auto'><h1>s5</h1><h2>The API key used by billing_sync to authenticate with billing_api reached its 90-day expiry and a replacement key was not deployed.</h2><p>Incident: True | Domain: billing | Severity: SEV2 | Where: billing_api / billing_sync integration | Confidence: 0.7</p><ol><li>API key billing_key_v1 reached its 90-day expiry without a replacement key deployed ['E2']</li><li>billing_sync received 401 Unauthorized errors when calling billing_api due to the expired key ['E3', 'E5']</li><li>billing_sync job failed after retries and loaded zero rows ['E4', 'E8']</li></ol><pre style='white-space:pre-wrap'>{
+<meta charset=utf-8><body style='font:16px sans-serif;max-width:800px;margin:auto'><h1>s5</h1><h2>API key billing_key_v1 reached 90-day expiry without a replacement key being deployed</h2><p>Incident: True | Domain: billing | Severity: SEV2 | Where: billing_api | Confidence: 0.7</p><ol><li>API key billing_key_v1 expired at 09:00 ['E2']</li><li>billing_sync received 401 Unauthorized calling billing_api due to expired key ['E3']</li><li>billing_sync job failed after 3 retries ['E4']</li></ol><pre style='white-space:pre-wrap'>{
   &quot;suspects&quot;: [
     {
       &quot;cause&quot;: &quot;API key billing_key_v1 expired and replacement key was not deployed&quot;,
@@ -9,7 +9,7 @@
       &quot;against&quot;: []
     },
     {
-      &quot;cause&quot;: &quot;billing_sync application logic error causing incorrect auth headers&quot;,
+      &quot;cause&quot;: &quot;billing_sync service misconfigured with wrong authentication endpoint&quot;,
       &quot;for&quot;: [],
       &quot;against&quot;: [
         &quot;E2&quot;,

@@ -1,0 +1,169 @@
+{
+  "signal": {
+    "alert": "billing_sync 401 error rate spike"
+  },
+  "is_incident": true,
+  "domain": "billing",
+  "severity": "SEV2",
+  "where": "billing_api",
+  "root_cause": "API key billing_key_v1 reached 90-day expiry without a replacement key being deployed",
+  "causal_chain": [
+    {
+      "step": "API key billing_key_v1 expired at 09:00",
+      "evidence": [
+        "E2"
+      ]
+    },
+    {
+      "step": "billing_sync received 401 Unauthorized calling billing_api due to expired key",
+      "evidence": [
+        "E3"
+      ]
+    },
+    {
+      "step": "billing_sync job failed after 3 retries",
+      "evidence": [
+        "E4"
+      ]
+    }
+  ],
+  "confidence": 0.7,
+  "options": [
+    {
+      "action": "Generate and deploy a new valid API key for billing_api to replace the expired billing_key_v1",
+      "steps": [
+        "Generate a new API key for billing_api",
+        "Update the secrets manager or configuration with the new API key",
+        "Restart or reload billing_sync to pick up the new key"
+      ],
+      "risks": [
+        "Brief service disruption if key propagation fails"
+      ],
+      "impact": "Restores authentication between billing_sync and billing_api",
+      "validation": [
+        "Verify billing_sync logs show successful API calls without 401 errors",
+        "Check that billing_sync jobs complete successfully"
+      ],
+      "rollback": [
+        "Revert to previous configuration if new key is invalid (note: previous key is expired)"
+      ],
+      "evidence": [
+        "E2",
+        "E3",
+        "E4"
+      ]
+    },
+    {
+      "action": "Extend the expiration date of billing_key_v1 temporarily as an emergency measure",
+      "steps": [
+        "Access key management configuration for billing_key_v1",
+        "Update the expiration timestamp to allow immediate access",
+        "Trigger a manual billing_sync run to verify recovery"
+      ],
+      "risks": [
+        "Extends the lifespan of an API key that reached its planned 90-day expiration limit"
+      ],
+      "impact": "Immediately restores billing_sync functionality using the existing key",
+      "validation": [
+        "Verify billing_sync logs show successful authentication",
+        "Check metrics for successful row loading"
+      ],
+      "rollback": [
+        "Revert expiration extension once a proper replacement key rotation plan is executed"
+      ],
+      "evidence": [
+        "E2",
+        "E3"
+      ]
+    }
+  ],
+  "why_first": "Deploying a new replacement key addresses the root cause directly by following proper key rotation procedures rather than extending an expired key.",
+  "missing": [
+    "Details on the automated key rotation mechanism and secret <MASKED> location"
+  ],
+  "tokens": 1157,
+  "changes_applied": false,
+  "status": "AWAITING_HUMAN_APPROVAL",
+  "reason": "",
+  "evidence": {
+    "E1": {
+      "source": "deps",
+      "data": "{\"dashboard\": [\"billing_sync\"], \"billing_sync\": [\"billing_api\"]}"
+    },
+    "E2": {
+      "source": "changes",
+      "data": "{\"time\": \"09:00\", \"component\": \"billing_api\", \"summary\": \"API key billing_key_v1 reached 90-day expiry; replacement key not deployed\"}"
+    },
+    "E3": {
+      "source": "logs",
+      "data": "{\"time\": \"09:02\", \"component\": \"billing_sync\", \"level\": \"ERROR\", \"msg\": \"401 Unauthorized calling billing_api: API key expired\"}"
+    },
+    "E4": {
+      "source": "logs",
+      "data": "{\"time\": \"09:03\", \"component\": \"billing_sync\", \"level\": \"ERROR\", \"msg\": \"billing_sync job failed after 3 retries\"}"
+    },
+    "E5": {
+      "source": "logs",
+      "data": "{\"time\": \"09:01\", \"component\": \"billing_sync\", \"level\": \"INFO\", \"msg\": \"starting hourly sync\"}"
+    },
+    "E6": {
+      "source": "metrics",
+      "data": "run,rows_loaded | 1,100"
+    },
+    "E7": {
+      "source": "metrics",
+      "data": "run,rows_loaded | 2,100"
+    },
+    "E8": {
+      "source": "metrics",
+      "data": "run,rows_loaded | 3,0"
+    }
+  },
+  "trace": [
+    {
+      "tool": "deps",
+      "query": "",
+      "returned": [
+        "E1"
+      ]
+    },
+    {
+      "tool": "changes",
+      "query": "",
+      "returned": [
+        "E2"
+      ]
+    },
+    {
+      "tool": "logs",
+      "query": "ERROR",
+      "returned": [
+        "E3",
+        "E4"
+      ]
+    },
+    {
+      "tool": "logs",
+      "query": "",
+      "returned": [
+        "E5",
+        "E3",
+        "E4"
+      ]
+    },
+    {
+      "tool": "metrics",
+      "query": "",
+      "returned": [
+        "E6",
+        "E7",
+        "E8"
+      ]
+    },
+    {
+      "tool": "history",
+      "query": "",
+      "returned": []
+    }
+  ]
+}

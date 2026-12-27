@@ -1,0 +1,103 @@
+{
+  "signal": {
+    "alert": "row count lower than usual"
+  },
+  "is_incident": false,
+  "domain": "data engineering",
+  "severity": "NONE",
+  "where": "source_api",
+  "root_cause": "Partner offices were closed due to a holiday, which naturally reduced the volume of data available for ingestion.",
+  "causal_chain": [
+    {
+      "step": "Partner offices closed for holiday",
+      "evidence": [
+        "E2"
+      ]
+    },
+    {
+      "step": "Fewer records generated at source",
+      "evidence": [
+        "E2"
+      ]
+    },
+    {
+      "step": "Ingest pipeline successfully loads lower row count",
+      "evidence": [
+        "E2",
+        "E3",
+        "E4",
+        "E5"
+      ]
+    }
+  ],
+  "confidence": 0.05,
+  "options": [],
+  "why_first": "",
+  "missing": [],
+  "tokens": 0,
+  "changes_applied": false,
+  "status": "NO_ACTION_PROPOSED",
+  "reason": "Diagnosed as a false alarm. A human should confirm before closing.",
+  "evidence": {
+    "E1": {
+      "source": "deps",
+      "data": "{\"dashboard\": [\"transform\"], \"transform\": [\"ingest\"], \"ingest\": [\"source_api\"]}"
+    },
+    "E2": {
+      "source": "logs",
+      "data": "{\"time\": \"06:00\", \"component\": \"ingest\", \"level\": \"INFO\", \"msg\": \"holiday calendar: partner offices closed, run succeeded\"}"
+    },
+    "E3": {
+      "source": "metrics",
+      "data": "run,rows_loaded | 1,100"
+    },
+    "E4": {
+      "source": "metrics",
+      "data": "run,rows_loaded | 2,98"
+    },
+    "E5": {
+      "source": "metrics",
+      "data": "run,rows_loaded | 3,60"
+    }
+  },
+  "trace": [
+    {
+      "tool": "deps",
+      "query": "",
+      "returned": [
+        "E1"
+      ]
+    },
+    {
+      "tool": "changes",
+      "query": "",
+      "returned": []
+    },
+    {
+      "tool": "logs",
+      "query": "ERROR",
+      "returned": []
+    },
+    {
+      "tool": "logs",
+      "query": "",
+      "returned": [
+        "E2"
+      ]
+    },
+    {
+      "tool": "metrics",
+      "query": "",
+      "returned": [
+        "E3",
+        "E4",
+        "E5"
+      ]
+    },
+    {
+      "tool": "history",
+      "query": "",
+      "returned": []
+    }
+  ]
+}

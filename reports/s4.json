@@ -1,22 +1,22 @@
 {
   "action": "verdict",
   "is_incident": true,
-  "domain": "API",
+  "domain": "api",
   "severity": "SEV2",
   "suspects": [
     {
-      "cause": "Parallel workers increased tenfold on ingest component, exhausting source_api rate limit",
+      "cause": "Parallel workers increased tenfold in ingest component, causing a 429 rate limit exceeded error from the source_api due to excessive request volume.",
       "for": [
-        "E1",
         "E2",
-        "E3"
+        "E3",
+        "E5",
+        "E6",
+        "E7"
       ],
-      "against": [
-        "E4"
-      ]
+      "against": []
     },
     {
-      "cause": "Upstream source_api spontaneously lowered rate limits",
+      "cause": "Upstream source_api spontaneously lowered rate limits independently of the ingest workload change.",
       "for": [
         "E3"
       ],
@@ -25,24 +25,23 @@
       ]
     }
   ],
-  "root_cause": "Increasing parallel workers from 4 to 40 caused the ingest component to overwhelm the source_api with requests, resulting in 429 rate limit errors.",
-  "where": "ingest -> source_api",
+  "root_cause": "Increasing parallel workers from 4 to 40 in the ingest component overwhelmed the source_api, triggering rate limits (429 errors) and failing API requests.",
+  "where": "ingest / source_api",
   "causal_chain": [
     {
-      "step": "Parallel workers increased from 4 to 40 in ingest component",
+      "step": "Parallel workers increased from 4 to 40 for ingest component",
       "evidence": [
         "E2"
       ]
     },
     {
-      "step": "Ingest component overwhelmed source_api",
+      "step": "Ingest component requests overwhelmed source_api",
       "evidence": [
-        "E1",
         "E3"
       ]
     },
     {
-      "step": "API error rate high due to 429 rate limit exceeded",
+      "step": "Source_api returned 429 rate limit exceeded errors, causing API error rate high alert",
       "evidence": [
         "E3"
       ]
@@ -52,8 +51,8 @@
   "signal": {
     "alert": "API error rate high"
   },
-  "confidence": 0.75,
-  "tokens": 876,
+  "confidence": 0.9,
+  "tokens": 821,
   "tool_calls": 6,
   "evidence": {
     "E1": {

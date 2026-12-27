@@ -1,0 +1,8 @@
+{
+  "decision": "APPROVE",
+  "reviewer": "Yamini K",
+  "comment": "Verified against E2/E3 evidence; safe to update field mapping with rollback ready.",
+  "time": "2026-12-27T23:18:00.567362+05:30",
+  "package_sha256": "a213820d0bae0e2ba7566c0be2bf7cc79295db5266505950b0e82015225ed38f",
+  "changes_applied": false
+}

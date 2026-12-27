@@ -30,4 +30,7 @@ Incident Courtroom is a lightweight, read-only LLM-based incident diagnosis agen
 - **Zero Side Effects**: All tools are strictly read-only.
 - **Data Masking**: Emails and tokens are masked (`<EMAIL>`, `<MASKED>`) prior to LLM calls.
 - **No Hard-Coding**: Adding `s5` required zero edits to `agent.py`.
-- **Secrets Hygiene**: API keys are passed exclusively via environment variables (`LLM_API_KEY`, `LLM_MODEL`) and never committed to source control.
+- **Secrets Hygiene**: API keys are passed exclusively via environment variables (`LLM_API_KEY`, `LLM_MODEL`) and never committed to source control.## Level 2
+Diagnosis -> gate on verdict and confidence (false alarm: no action; below 0.5: escalate) -> model proposes two options -> package checker (all fields filled, known evidence IDs, 3 tries) -> JSON and HTML package -> stop.
+The human decision is a separate command. It records reviewer, comment, time and the package hash. No code path executes a remediation.
+Risks: a proposed fix can be wrong or unsafe despite passing the checker, so human review is required.

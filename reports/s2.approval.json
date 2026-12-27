@@ -1,0 +1,158 @@
+{
+  "signal": {
+    "alert": "ingest stopped loading"
+  },
+  "is_incident": true,
+  "domain": "iam",
+  "severity": "SEV1",
+  "where": "ingest component / raw bucket storage",
+  "root_cause": "Removal of the storage.objectCreator IAM role from the ingest service account causing 403 permission denied errors when writing to the raw bucket.",
+  "causal_chain": [
+    {
+      "step": "IAM role storage.objectCreator was removed from the ingest service account at 11:00.",
+      "evidence": [
+        "E2"
+      ]
+    },
+    {
+      "step": "Ingest component threw a 403 permission denied error while trying to write to the raw bucket at 11:02.",
+      "evidence": [
+        "E3"
+      ]
+    },
+    {
+      "step": "Rows loaded dropped to 0.",
+      "evidence": [
+        "E6"
+      ]
+    }
+  ],
+  "confidence": 0.7,
+  "options": [
+    {
+      "action": "Restore the storage.objectCreator IAM role to the ingest service account",
+      "steps": [
+        "Access the IAM management console or policy configuration",
+        "Re-assign the storage.objectCreator role to the ingest service account"
+      ],
+      "risks": [
+        "May grant broader bucket access if not scoped correctly to the raw bucket"
+      ],
+      "impact": "Allows the ingest service account to write to the raw bucket and resumes data loading",
+      "validation": [
+        "Check ingest logs for successful writes without 403 errors",
+        "Verify that rows loaded metric increases above 0"
+      ],
+      "rollback": [
+        "Remove the storage.objectCreator role from the ingest service account"
+      ],
+      "evidence": [
+        "E2",
+        "E3",
+        "E6"
+      ]
+    },
+    {
+      "action": "Grant object creation permissions to the ingest service account via a custom bucket-level IAM policy",
+      "steps": [
+        "Define a custom IAM policy granting only storage.objectCreate on the specific raw bucket",
+        "Bind the custom policy to the ingest service account"
+      ],
+      "risks": [
+        "Custom policy syntax error could delay fix"
+      ],
+      "impact": "Restores write access specifically to the raw bucket while adhering to least privilege",
+      "validation": [
+        "Verify ingest component logs show no 403 errors",
+        "Confirm metrics show rows loaded resuming normal activity"
+      ],
+      "rollback": [
+        "Detach the custom IAM policy from the ingest service account"
+      ],
+      "evidence": [
+        "E2",
+        "E3",
+        "E6"
+      ]
+    }
+  ],
+  "why_first": "Restoring the storage.objectCreator role directly reverses the specific removal identified as the root cause, providing the fastest recovery with minimal operational complexity.",
+  "missing": [
+    "Exact resource name of the raw bucket",
+    "Name or identifier of the ingest service account"
+  ],
+  "tokens": 892,
+  "changes_applied": false,
+  "status": "AWAITING_HUMAN_APPROVAL",
+  "reason": "",
+  "evidence": {
+    "E1": {
+      "source": "deps",
+      "data": "{\"dashboard\": [\"transform\"], \"transform\": [\"ingest\"], \"ingest\": [\"source_api\"]}"
+    },
+    "E2": {
+      "source": "changes",
+      "data": "{\"time\": \"11:00\", \"component\": \"ingest\", \"summary\": \"IAM role storage.objectCreator removed from service account\"}"
+    },
+    "E3": {
+      "source": "logs",
+      "data": "{\"time\": \"11:02\", \"component\": \"ingest\", \"level\": \"ERROR\", \"msg\": \"403 permission denied writing to raw bucket, user <EMAIL> token=<MASKED>\"}"
+    },
+    "E4": {
+      "source": "metrics",
+      "data": "run,rows_loaded | 1,100"
+    },
+    "E5": {
+      "source": "metrics",
+      "data": "run,rows_loaded | 2,100"
+    },
+    "E6": {
+      "source": "metrics",
+      "data": "run,rows_loaded | 3,0"
+    }
+  },
+  "trace": [
+    {
+      "tool": "deps",
+      "query": "",
+      "returned": [
+        "E1"
+      ]
+    },
+    {
+      "tool": "changes",
+      "query": "",
+      "returned": [
+        "E2"
+      ]
+    },
+    {
+      "tool": "logs",
+      "query": "ERROR",
+      "returned": [
+        "E3"
+      ]
+    },
+    {
+      "tool": "logs",
+      "query": "",
+      "returned": [
+        "E3"
+      ]
+    },
+    {
+      "tool": "metrics",
+      "query": "",
+      "returned": [
+        "E4",
+        "E5",
+        "E6"
+      ]
+    },
+    {
+      "tool": "history",
+      "query": "",
+      "returned": []
+    }
+  ]
+}

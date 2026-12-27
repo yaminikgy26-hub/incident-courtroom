@@ -5,45 +5,58 @@
   "severity": "SEV2",
   "suspects": [
     {
-      "cause": "Upstream API v2 release renamed field cust_id to customer_id, breaking the transform job expecting cust_id.",
+      "cause": "Upstream API v2 release renamed field cust_id to customer_id causing the transform job to fail finding cust_id.",
       "for": [
         "E2",
-        "E3"
+        "E3",
+        "E6"
       ],
-      "against": []
+      "against": [
+        "E4",
+        "E5"
+      ]
     },
     {
-      "cause": "Transform job code was updated to query customer_id before the upstream API was ready.",
-      "for": [],
-      "against": [
-        "E2",
+      "cause": "Transform job configuration was manually altered to look for a non-existent field.",
+      "for": [
         "E3"
+      ],
+      "against": [
+        "E2"
       ]
     }
   ],
-  "root_cause": "The source_api v2 release renamed the field 'cust_id' to 'customer_id', causing the transform job to fail when it tried to reference 'cust_id'.",
-  "where": "transform component / source_api integration",
+  "root_cause": "The upstream source_api deployed a v2 release that renamed 'cust_id' to 'customer_id', while the downstream transform job still expects the old field name.",
+  "where": "source_api / transform job",
   "causal_chain": [
     {
-      "step": "source_api released v2, renaming field cust_id to customer_id",
+      "step": "source_api released v2 renaming cust_id to customer_id",
       "evidence": [
         "E2"
       ]
     },
     {
-      "step": "transform job attempted to run and failed with column 'cust_id' not found",
+      "step": "transform job attempted to run and failed to find column 'cust_id'",
       "evidence": [
-        "E3",
+        "E1",
+        "E3"
+      ]
+    },
+    {
+      "step": "transform job loaded 0 rows as a result",
+      "evidence": [
         "E6"
       ]
     }
   ],
-  "missing": [],
+  "missing": [
+    "Transform job code repository version control history"
+  ],
   "signal": {
     "alert": "transform job failed"
   },
-  "confidence": 0.7,
-  "tokens": 802,
+  "confidence": 0.55,
+  "tokens": 868,
   "tool_calls": 6,
   "evidence": {
     "E1": {
