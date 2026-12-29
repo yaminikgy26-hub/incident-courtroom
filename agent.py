@@ -1,9 +1,10 @@
 """Incident Courtroom: read-only, evidence-cited incident diagnosis."""
-import argparse, csv, html, json, os, re, statistics, urllib.request
+import argparse, csv, glob, html, json, os, re, statistics, time, urllib.request
 from pathlib import Path
 
 MASK = [(r"[\w.+-]+@[\w-]+\.[\w.]+", "<EMAIL>"),
         (r"""(?i)(password|secret|token|api[_-]?key)(\W{1,3})(?!MASKED)[^\s\\"',}<>]+""", r"\1\2<MASKED>"),
+        (r"(?<![\w.])(?:\+\d{1,3}[ -]?)?\d{5}[ -]?\d{5}(?!\w)", "<PHONE>"),
         (r"\b\d{10,16}\b", "<NUMBER>")]
 def mask(t):
     for p, r in MASK: t = re.sub(p, r, t)
@@ -42,7 +43,8 @@ Reply with JSON only. To gather more: {"action":"read","source":"logs|changes|me
 To finish: {"action":"verdict","is_incident":bool,"domain":str,"severity":"SEV1|SEV2|SEV3|NONE",
 "suspects":[{"cause":str,"for":[ids],"against":[ids]}],"root_cause":str,"where":str,
 "causal_chain":[{"step":str,"evidence":[ids]}],"missing":[str]}.
-Put at least 2 competing suspects, best first. Look for evidence AGAINST your favourite. Cite only ids you were given."""
+Put at least 2 competing suspects, best first. Look for evidence AGAINST your favourite.
+In "for" list every id consistent with that cause, from all sources; in "against" only ids that contradict it. Cite only ids you were given."""
 
 def investigate(ev, signal, ask=llm, steps=8):
     seen = {s: ev.read(s) for s in ("deps", "changes")}
@@ -50,8 +52,10 @@ def investigate(ev, signal, ask=llm, steps=8):
     seen.update({"recent_logs": ev.read("logs"), "metrics": ev.read("metrics"), "history": ev.read("history")})
     note, tokens = "", 0
     for i in range(steps):
-        v, t = ask(SYSTEM, f"SIGNAL: {mask(json.dumps(signal))}\nEVIDENCE: {json.dumps(seen)}\n{note}"
+        try: v, t = ask(SYSTEM, f"SIGNAL: {mask(json.dumps(signal))}\nEVIDENCE: {json.dumps(seen)}\n{note}"
                    + ("\nFinal step: give the verdict." if i >= steps-2 else ""))
+        except Exception as e:
+            note = f"Previous call failed ({type(e).__name__}). Reply with valid JSON only."; time.sleep(5); continue
         tokens += t
         if v.get("action") == "read":
             seen[f"{v.get('source')}:{v.get('query','')}"] = ev.read(v.get("source"), v.get("query", "")); continue
@@ -63,16 +67,19 @@ def investigate(ev, signal, ask=llm, steps=8):
 def check(ev, v):
     chain = v.get("causal_chain") or []
     if v.get("is_incident") and not chain: return "no causal chain"
+    top = (v.get("suspects") or [{}])[0]
+    if not top.get("for") or any(i not in ev.items for i in top["for"]): return "top suspect needs valid supporting ids"
     for c in chain:
         ids = c.get("evidence") or []
         if not ids or any(i not in ev.items for i in ids): return f"invalid citation in step: {c.get('step')}"
     return ""
 
 def confidence(ev, v):
+    if v.get("is_incident") is None: return 0.1
     top = (v.get("suspects") or [{}])[0]
     cited = [i for i in top.get("for", []) if i in ev.items]
     kinds = len({ev.items[i][0] for i in cited})
-    score = 0.3 + 0.2*min(kinds, 3) - 0.15*len(top.get("against", [])) - 0.05*len(v.get("missing", []))
+    score = 0.3 + 0.2*min(kinds, 3) - 0.15*len({ev.items[i][0] for i in top.get("against", []) if i in ev.items}) - 0.05*len(v.get("missing", []))
     if not cited: score = 0.1
     return round(min(max(score, 0.05), 0.95), 2)
 
@@ -80,8 +87,8 @@ def rules_only(ev, signal):
     """No-LLM fallback: first error, plus the latest earlier change on it or its upstreams."""
     errors = [r for r in ev.read("logs", "ERROR")]
     if not errors:
-        ok = ev.read("metrics")
-        return {"is_incident": False, "severity": "NONE", "root_cause": "No errors found: likely false alarm",
+        ok = ev.read("metrics") + ev.read("logs")
+        return {"is_incident": None, "severity": "UNKNOWN", "root_cause": "Inconclusive: no ERROR lines; needs model or human review",
                 "suspects": [{"for": [x["id"] for x in ok[-2:]]}], "causal_chain": [], "missing": ["Business context for the signal"]}
     first = json.loads(errors[0]["data"]); related = {first["component"]}
     deps = json.loads("".join(x["data"] for x in ev.read("deps")) or "{}")
@@ -113,4 +120,4 @@ def run(folder, use_llm):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(); p.add_argument("folders", nargs="+"); p.add_argument("--llm", action="store_true")
     a = p.parse_args()
-    for f in a.folders: run(f, a.llm)
+    for f in [m for x in a.folders for m in sorted(glob.glob(x)) or [x]]: run(f, a.llm)

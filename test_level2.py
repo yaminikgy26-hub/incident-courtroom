@@ -8,4 +8,6 @@ assert level2.build({**rep, "is_incident": False}, None)["status"] == "NO_ACTION
 assert level2.build({**rep, "confidence": 0.2}, None)["status"] == "ESCALATE_TO_HUMAN"
 assert level2.build(rep, lambda s, u: (good, 1))["changes_applied"] is False
 assert level2.page("t", level2.build(rep, lambda s, u: (good, 1)))
+k = {**rep, "suspects": [{"for": ["E1"]}]}
+assert level2.keystones(k) == ["E1"]
 print("level 2 tests passed")
