@@ -1,8 +1,9 @@
-<meta charset=utf-8><body style='font:16px sans-serif;max-width:800px;margin:auto'><h1>s1</h1><h2>The upstream source_api deployed a v2 release that renamed &#x27;cust_id&#x27; to &#x27;customer_id&#x27;, while the downstream transform job still expects the old field name.</h2><p>Incident: True | Domain: data engineering | Severity: SEV2 | Where: source_api / transform job | Confidence: 0.55</p><ol><li>source_api released v2 renaming cust_id to customer_id ['E2']</li><li>transform job attempted to run and failed to find column &#x27;cust_id&#x27; ['E1', 'E3']</li><li>transform job loaded 0 rows as a result ['E6']</li></ol><pre style='white-space:pre-wrap'>{
+<meta charset=utf-8><body style='font:16px sans-serif;max-width:800px;margin:auto'><h1>s1</h1><h2>The source_api v2 release renamed the field &#x27;cust_id&#x27; to &#x27;customer_id&#x27;, causing the transform job to fail with a column not found error.</h2><p>Incident: True | Domain: data engineering | Severity: SEV2 | Where: transform component | Confidence: 0.75</p><ol><li>source_api released v2 renaming cust_id to customer_id ['E2']</li><li>transform job attempted to process data expecting cust_id ['E1', 'E3']</li><li>transform job failed with column not found error and loaded 0 rows ['E3', 'E6']</li></ol><pre style='white-space:pre-wrap'>{
   &quot;suspects&quot;: [
     {
-      &quot;cause&quot;: &quot;Upstream API v2 release renamed field cust_id to customer_id causing the transform job to fail finding cust_id.&quot;,
+      &quot;cause&quot;: &quot;Upstream API change renamed cust_id to customer_id, breaking the transform job expecting cust_id&quot;,
       &quot;for&quot;: [
+        &quot;E1&quot;,
         &quot;E2&quot;,
         &quot;E3&quot;,
         &quot;E6&quot;
@@ -13,18 +14,18 @@
       ]
     },
     {
-      &quot;cause&quot;: &quot;Transform job configuration was manually altered to look for a non-existent field.&quot;,
+      &quot;cause&quot;: &quot;Transform job code bug introduced independently of upstream API changes&quot;,
       &quot;for&quot;: [
-        &quot;E3&quot;
+        &quot;E3&quot;,
+        &quot;E6&quot;
       ],
       &quot;against&quot;: [
+        &quot;E1&quot;,
         &quot;E2&quot;
       ]
     }
   ],
-  &quot;missing&quot;: [
-    &quot;Transform job code repository version control history&quot;
-  ],
+  &quot;missing&quot;: [],
   &quot;evidence&quot;: {
     &quot;E1&quot;: {
       &quot;source&quot;: &quot;deps&quot;,

@@ -6,70 +6,71 @@
   "domain": "billing",
   "severity": "SEV2",
   "where": "billing_api",
-  "root_cause": "API key billing_key_v1 reached 90-day expiry without a replacement key being deployed",
+  "root_cause": "API key billing_key_v1 reached its 90-day expiry without a replacement key being deployed",
   "causal_chain": [
     {
-      "step": "API key billing_key_v1 expired at 09:00",
+      "step": "API key billing_key_v1 reached 90-day expiry without replacement",
       "evidence": [
         "E2"
       ]
     },
     {
-      "step": "billing_sync received 401 Unauthorized calling billing_api due to expired key",
+      "step": "billing_sync attempted to call billing_api and received 401 Unauthorized",
       "evidence": [
         "E3"
       ]
     },
     {
-      "step": "billing_sync job failed after 3 retries",
+      "step": "billing_sync job failed after retries and loaded 0 rows",
       "evidence": [
-        "E4"
+        "E4",
+        "E8"
       ]
     }
   ],
-  "confidence": 0.7,
+  "confidence": 0.75,
+  "keystone_evidence": [],
   "options": [
     {
-      "action": "Generate and deploy a new valid API key for billing_api to replace the expired billing_key_v1",
+      "action": "Generate and deploy a new API key for billing_api to replace billing_key_v1, and update the billing_sync configuration with the new key.",
       "steps": [
-        "Generate a new API key for billing_api",
-        "Update the secrets manager or configuration with the new API key",
-        "Restart or reload billing_sync to pick up the new key"
+        "Generate a new valid API key for billing_api.",
+        "Update the billing_sync service configuration with the new API key secret.",
+        "Trigger a manual run of billing_sync to verify connectivity."
       ],
       "risks": [
-        "Brief service disruption if key propagation fails"
+        "Brief interruption if configuration update fails to propagate."
       ],
-      "impact": "Restores authentication between billing_sync and billing_api",
+      "impact": "Restores successful authentication between billing_sync and billing_api, allowing data synchronization to resume.",
       "validation": [
-        "Verify billing_sync logs show successful API calls without 401 errors",
-        "Check that billing_sync jobs complete successfully"
+        "Monitor billing_sync logs for successful 200 responses instead of 401 Unauthorized.",
+        "Check metrics to ensure rows_loaded returns to expected non-zero values."
       ],
       "rollback": [
-        "Revert to previous configuration if new key is invalid (note: previous key is expired)"
+        "Revert the billing_sync configuration to the previous deployment if the new key is invalid."
       ],
       "evidence": [
         "E2",
         "E3",
-        "E4"
+        "E4",
+        "E8"
       ]
     },
     {
-      "action": "Extend the expiration date of billing_key_v1 temporarily as an emergency measure",
+      "action": "Roll back the billing_api key rotation requirement if it was deployed prematurely, restoring acceptance of billing_key_v1.",
       "steps": [
-        "Access key management configuration for billing_key_v1",
-        "Update the expiration timestamp to allow immediate access",
-        "Trigger a manual billing_sync run to verify recovery"
+        "Check billing_api key management settings.",
+        "Re-enable billing_key_v1 if expiration policy allows temporary extension."
       ],
       "risks": [
-        "Extends the lifespan of an API key that reached its planned 90-day expiration limit"
+        "May violate security policies regarding maximum API key lifespan."
       ],
-      "impact": "Immediately restores billing_sync functionality using the existing key",
+      "impact": "Temporarily restores billing_sync functionality using the existing key.",
       "validation": [
-        "Verify billing_sync logs show successful authentication",
-        "Check metrics for successful row loading"
+        "Verify billing_sync logs show successful API calls without 401 errors."
       ],
       "rollback": [
-        "Revert expiration extension once a proper replacement key rotation plan is executed"
+        "Re-disable billing_key_v1 once a proper replacement key is ready."
       ],
       "evidence": [
         "E2",
@@ -77,11 +78,12 @@
       ]
     }
   ],
-  "why_first": "Deploying a new replacement key addresses the root cause directly by following proper key rotation procedures rather than extending an expired key.",
+  "why_first": "Deploying a new API key addresses the root cause directly while adhering to security best practices (avoiding expired key reuse or policy violations).",
   "missing": [
-    "Details on the automated key rotation mechanism and secret <MASKED> location"
+    "Procedure for generating and deploying replacement API keys for billing_api.",
+    "Details on how billing_sync secret <MASKED> is configured."
   ],
-  "tokens": 1157,
+  "tokens": 1219,
   "changes_applied": false,
   "status": "AWAITING_HUMAN_APPROVAL",
   "reason": "",

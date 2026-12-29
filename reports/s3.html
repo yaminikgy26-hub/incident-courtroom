@@ -1,18 +1,17 @@
-<meta charset=utf-8><body style='font:16px sans-serif;max-width:800px;margin:auto'><h1>s3</h1><h2>Partner offices were closed due to a holiday, which naturally reduced the volume of data available for ingestion.</h2><p>Incident: False | Domain: data engineering | Severity: NONE | Where: source_api | Confidence: 0.05</p><ol><li>Partner offices closed for holiday ['E2']</li><li>Fewer records generated at source ['E2']</li><li>Ingest pipeline successfully loads lower row count ['E2', 'E3', 'E4', 'E5']</li></ol><pre style='white-space:pre-wrap'>{
+<meta charset=utf-8><body style='font:16px sans-serif;max-width:800px;margin:auto'><h1>s3</h1><h2>Partner offices are closed for a holiday, leading to fewer transactions and lower row counts.</h2><p>Incident: False | Domain: data | Severity: NONE | Where: ingest | Confidence: 0.7</p><ol><li>Partner offices closed for holiday ['E2']</li><li>Fewer rows produced at source and loaded by ingest ['E2', 'E3', 'E4', 'E5']</li></ol><pre style='white-space:pre-wrap'>{
   &quot;suspects&quot;: [
     {
-      &quot;cause&quot;: &quot;Partner offices closed for holiday resulting in naturally lower source data volume&quot;,
+      &quot;cause&quot;: &quot;Partner holiday closures resulting in lower data volume&quot;,
       &quot;for&quot;: [
-        &quot;E2&quot;
-      ],
-      &quot;against&quot;: [
+        &quot;E2&quot;,
         &quot;E3&quot;,
         &quot;E4&quot;,
         &quot;E5&quot;
-      ]
+      ],
+      &quot;against&quot;: []
     },
     {
-      &quot;cause&quot;: &quot;Data ingestion pipeline bug dropping rows&quot;,
+      &quot;cause&quot;: &quot;Upstream source API data loss or truncation&quot;,
       &quot;for&quot;: [
         &quot;E3&quot;,
         &quot;E4&quot;,

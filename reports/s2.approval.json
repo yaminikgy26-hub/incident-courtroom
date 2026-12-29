@@ -3,48 +3,49 @@
     "alert": "ingest stopped loading"
   },
   "is_incident": true,
-  "domain": "iam",
+  "domain": "data_pipeline",
   "severity": "SEV1",
-  "where": "ingest component / raw bucket storage",
-  "root_cause": "Removal of the storage.objectCreator IAM role from the ingest service account causing 403 permission denied errors when writing to the raw bucket.",
+  "where": "ingest component / storage bucket permissions",
+  "root_cause": "IAM role storage.objectCreator removed from ingest service account",
   "causal_chain": [
     {
-      "step": "IAM role storage.objectCreator was removed from the ingest service account at 11:00.",
+      "step": "IAM role storage.objectCreator was removed from service account at 11:00",
       "evidence": [
         "E2"
       ]
     },
     {
-      "step": "Ingest component threw a 403 permission denied error while trying to write to the raw bucket at 11:02.",
+      "step": "Ingest attempted to write to raw bucket at 11:02 and received a 403 permission denied error",
       "evidence": [
         "E3"
       ]
     },
     {
-      "step": "Rows loaded dropped to 0.",
+      "step": "Ingest stopped loading rows completely",
       "evidence": [
         "E6"
       ]
     }
   ],
-  "confidence": 0.7,
+  "confidence": 0.75,
+  "keystone_evidence": [],
   "options": [
     {
-      "action": "Restore the storage.objectCreator IAM role to the ingest service account",
+      "action": "Restore the storage.objectCreator IAM role to the ingest service account on the raw storage bucket",
       "steps": [
-        "Access the IAM management console or policy configuration",
-        "Re-assign the storage.objectCreator role to the ingest service account"
+        "Review current IAM policy bindings for the raw storage bucket",
+        "Re-add the storage.objectCreator role to the ingest service account"
       ],
       "risks": [
-        "May grant broader bucket access if not scoped correctly to the raw bucket"
+        "Potential slight delay in permissions propagation"
       ],
-      "impact": "Allows the ingest service account to write to the raw bucket and resumes data loading",
+      "impact": "Restores write access for the ingest service account, allowing data loading to resume",
       "validation": [
-        "Check ingest logs for successful writes without 403 errors",
-        "Verify that rows loaded metric increases above 0"
+        "Verify ingest component logs no longer show 403 permission denied errors",
+        "Check metrics to confirm rows_loaded increases above 0"
       ],
       "rollback": [
-        "Remove the storage.objectCreator role from the ingest service account"
+        "Remove the storage.objectCreator role from the service account if added in error"
       ],
       "evidence": [
         "E2",
@@ -53,35 +54,35 @@
       ]
     },
     {
-      "action": "Grant object creation permissions to the ingest service account via a custom bucket-level IAM policy",
+      "action": "Re-apply the previous known-good IAM configuration or Terraform state for the ingest service account and raw bucket",
       "steps": [
-        "Define a custom IAM policy granting only storage.objectCreate on the specific raw bucket",
-        "Bind the custom policy to the ingest service account"
+        "Identify the commit or state file containing the correct IAM policy for the ingest service account",
+        "Apply the infrastructure configuration to restore the necessary permissions"
       ],
       "risks": [
-        "Custom policy syntax error could delay fix"
+        "Infrastructure pipeline might overwrite other recent intentional IAM changes if not merged carefully"
       ],
-      "impact": "Restores write access specifically to the raw bucket while adhering to least privilege",
+      "impact": "Restores correct permissions via infrastructure-as-code management",
       "validation": [
-        "Verify ingest component logs show no 403 errors",
-        "Confirm metrics show rows loaded resuming normal activity"
+        "Verify IAM policy reflects the restored storage.objectCreator role",
+        "Check metrics to confirm rows_loaded resumes"
       ],
       "rollback": [
-        "Detach the custom IAM policy from the ingest service account"
+        "Revert the infrastructure change if unintended modifications are introduced"
       ],
       "evidence": [
+        "E1",
         "E2",
-        "E3",
-        "E6"
+        "E3"
       ]
     }
   ],
-  "why_first": "Restoring the storage.objectCreator role directly reverses the specific removal identified as the root cause, providing the fastest recovery with minimal operational complexity.",
+  "why_first": "Option 1 directly addresses the root cause identified in the evidence by restoring the exact missing IAM role to the ingest service account with the smallest safe change.",
   "missing": [
-    "Exact resource name of the raw bucket",
-    "Name or identifier of the ingest service account"
+    "Specific email or identifier of the service account used by ingest",
+    "Name of the raw storage bucket"
   ],
-  "tokens": 892,
+  "tokens": 1104,
   "changes_applied": false,
   "status": "AWAITING_HUMAN_APPROVAL",
   "reason": "",

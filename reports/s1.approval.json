@@ -5,8 +5,8 @@
   "is_incident": true,
   "domain": "data engineering",
   "severity": "SEV2",
-  "where": "source_api / transform job",
-  "root_cause": "The upstream source_api deployed a v2 release that renamed 'cust_id' to 'customer_id', while the downstream transform job still expects the old field name.",
+  "where": "transform component",
+  "root_cause": "The source_api v2 release renamed the field 'cust_id' to 'customer_id', causing the transform job to fail with a column not found error.",
   "causal_chain": [
     {
       "step": "source_api released v2 renaming cust_id to customer_id",
@@ -15,39 +15,40 @@
       ]
     },
     {
-      "step": "transform job attempted to run and failed to find column 'cust_id'",
+      "step": "transform job attempted to process data expecting cust_id",
       "evidence": [
         "E1",
         "E3"
       ]
     },
     {
-      "step": "transform job loaded 0 rows as a result",
+      "step": "transform job failed with column not found error and loaded 0 rows",
       "evidence": [
+        "E3",
         "E6"
       ]
     }
   ],
-  "confidence": 0.55,
+  "confidence": 0.75,
+  "keystone_evidence": [],
   "options": [
     {
-      "action": "Update the downstream transform job code to map or reference the renamed 'customer_id' field instead of 'cust_id'.",
+      "action": "Update the transform job code to reference the new field name 'customer_id' instead of 'cust_id'",
       "steps": [
-        "Locate the transform job configuration or code handling 'cust_id'",
-        "Update field mapping from 'cust_id' to 'customer_id'",
-        "Deploy the updated transform job",
-        "Trigger a manual run to verify data ingestion and processing"
+        "Modify the transform component code to use 'customer_id'",
+        "Deploy the updated transform component",
+        "Rerun the failed transform job"
       ],
       "risks": [
-        "Potential downstream dependencies might still expect 'cust_id' in reporting or analytics tables."
+        "Potential downstream dependencies might still expect 'cust_id'"
       ],
-      "impact": "Restores transform job functionality and ensures data ingestion resumes successfully.",
+      "impact": "Resumes data processing and ingestion using the new source_api v2 field name",
       "validation": [
-        "Check transform job logs for successful execution without column errors",
-        "Verify metrics show rows_loaded greater than 0"
+        "Verify transform job completes successfully without column not found errors",
+        "Check metrics to confirm rows_loaded > 0"
       ],
       "rollback": [
-        "Revert the transform job code change to expect 'cust_id' if upstream is rolled back"
+        "Revert the transform component code change back to 'cust_id'"
       ],
       "evidence": [
         "E2",
@@ -56,37 +57,34 @@
       ]
     },
     {
-      "action": "Coordinate with the upstream source_api team to revert the field renaming until downstream consumers can be migrated.",
+      "action": "Configure an alias or mapping layer in the transform job to map 'customer_id' to 'cust_id'",
       "steps": [
-        "Contact the source_api team regarding the breaking change in v2",
-        "Request a temporary rollback or alias for 'cust_id' to maintain backward compatibility",
-        "Verify source_api restores 'cust_id' or alias",
-        "Trigger the transform job to resume normal processing"
+        "Add a column alias in the transform job mapping 'customer_id' to 'cust_id'",
+        "Deploy the updated transform component",
+        "Rerun the failed transform job"
       ],
       "risks": [
-        "Upstream team may be unable or delayed in reverting their release."
+        "Aliasing may mask underlying schema drift from other consumers"
       ],
-      "impact": "Restores compatibility without modifying downstream code.",
+      "impact": "Restores pipeline execution without altering core transform logic",
       "validation": [
-        "Trigger the transform job",
-        "Verify logs show no missing column errors and rows_loaded > 0"
+        "Verify transform job succeeds and loads expected row counts"
       ],
       "rollback": [
-        "Proceed with downstream code update if upstream refuses to revert"
+        "Remove the column alias mapping from the transform job"
       ],
       "evidence": [
         "E2",
-        "E3"
+        "E3",
+        "E6"
       ]
     }
   ],
-  "why_first": "Updating the downstream transform job directly addresses the integration break caused by the upstream v2 release contract change, aligning with standard decoupling practices.",
+  "why_first": "Updating the transform job code to use the new field name directly addresses the root cause of the schema change introduced in source_api v2.",
   "missing": [
-    "Transform job code repository version control history",
-    "Transform job code repository version control history",
-    "Downstream dependencies on 'cust_id' in analytics or reporting layers"
+    "Whether downstream consumers require 'cust_id' or 'customer_id'"
   ],
-  "tokens": 998,
+  "tokens": 940,
   "changes_applied": false,
   "status": "AWAITING_HUMAN_APPROVAL",
   "reason": "",

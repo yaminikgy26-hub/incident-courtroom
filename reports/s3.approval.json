@@ -3,10 +3,10 @@
     "alert": "row count lower than usual"
   },
   "is_incident": false,
-  "domain": "data engineering",
+  "domain": "data",
   "severity": "NONE",
-  "where": "source_api",
-  "root_cause": "Partner offices were closed due to a holiday, which naturally reduced the volume of data available for ingestion.",
+  "where": "ingest",
+  "root_cause": "Partner offices are closed for a holiday, leading to fewer transactions and lower row counts.",
   "causal_chain": [
     {
       "step": "Partner offices closed for holiday",
@@ -15,13 +15,7 @@
       ]
     },
     {
-      "step": "Fewer records generated at source",
-      "evidence": [
-        "E2"
-      ]
-    },
-    {
-      "step": "Ingest pipeline successfully loads lower row count",
+      "step": "Fewer rows produced at source and loaded by ingest",
       "evidence": [
         "E2",
         "E3",
@@ -30,7 +24,8 @@
       ]
     }
   ],
-  "confidence": 0.05,
+  "confidence": 0.7,
+  "keystone_evidence": [],
   "options": [],
   "why_first": "",
   "missing": [],

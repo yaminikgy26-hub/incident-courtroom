@@ -5,8 +5,9 @@
   "severity": "SEV2",
   "suspects": [
     {
-      "cause": "Upstream API v2 release renamed field cust_id to customer_id causing the transform job to fail finding cust_id.",
+      "cause": "Upstream API change renamed cust_id to customer_id, breaking the transform job expecting cust_id",
       "for": [
+        "E1",
         "E2",
         "E3",
         "E6"
@@ -17,17 +18,19 @@
       ]
     },
     {
-      "cause": "Transform job configuration was manually altered to look for a non-existent field.",
+      "cause": "Transform job code bug introduced independently of upstream API changes",
       "for": [
-        "E3"
+        "E3",
+        "E6"
       ],
       "against": [
+        "E1",
         "E2"
       ]
     }
   ],
-  "root_cause": "The upstream source_api deployed a v2 release that renamed 'cust_id' to 'customer_id', while the downstream transform job still expects the old field name.",
-  "where": "source_api / transform job",
+  "root_cause": "The source_api v2 release renamed the field 'cust_id' to 'customer_id', causing the transform job to fail with a column not found error.",
+  "where": "transform component",
   "causal_chain": [
     {
       "step": "source_api released v2 renaming cust_id to customer_id",
@@ -36,27 +39,26 @@
       ]
     },
     {
-      "step": "transform job attempted to run and failed to find column 'cust_id'",
+      "step": "transform job attempted to process data expecting cust_id",
       "evidence": [
         "E1",
         "E3"
       ]
     },
     {
-      "step": "transform job loaded 0 rows as a result",
+      "step": "transform job failed with column not found error and loaded 0 rows",
       "evidence": [
+        "E3",
         "E6"
       ]
     }
   ],
-  "missing": [
-    "Transform job code repository version control history"
-  ],
+  "missing": [],
   "signal": {
     "alert": "transform job failed"
   },
-  "confidence": 0.55,
-  "tokens": 868,
+  "confidence": 0.75,
+  "tokens": 749,
   "tool_calls": 6,
   "evidence": {
     "E1": {

@@ -1,22 +1,21 @@
 {
   "action": "verdict",
   "is_incident": false,
-  "domain": "data engineering",
+  "domain": "data",
   "severity": "NONE",
   "suspects": [
     {
-      "cause": "Partner offices closed for holiday resulting in naturally lower source data volume",
+      "cause": "Partner holiday closures resulting in lower data volume",
       "for": [
-        "E2"
-      ],
-      "against": [
+        "E2",
         "E3",
         "E4",
         "E5"
-      ]
+      ],
+      "against": []
     },
     {
-      "cause": "Data ingestion pipeline bug dropping rows",
+      "cause": "Upstream source API data loss or truncation",
       "for": [
         "E3",
         "E4",
@@ -27,8 +26,8 @@
       ]
     }
   ],
-  "root_cause": "Partner offices were closed due to a holiday, which naturally reduced the volume of data available for ingestion.",
-  "where": "source_api",
+  "root_cause": "Partner offices are closed for a holiday, leading to fewer transactions and lower row counts.",
+  "where": "ingest",
   "causal_chain": [
     {
       "step": "Partner offices closed for holiday",
@@ -37,13 +36,7 @@
       ]
     },
     {
-      "step": "Fewer records generated at source",
-      "evidence": [
-        "E2"
-      ]
-    },
-    {
-      "step": "Ingest pipeline successfully loads lower row count",
+      "step": "Fewer rows produced at source and loaded by ingest",
       "evidence": [
         "E2",
         "E3",
@@ -56,8 +49,8 @@
   "signal": {
     "alert": "row count lower than usual"
   },
-  "confidence": 0.05,
-  "tokens": 723,
+  "confidence": 0.7,
+  "tokens": 708,
   "tool_calls": 6,
   "evidence": {
     "E1": {

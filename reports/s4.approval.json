@@ -3,49 +3,51 @@
     "alert": "API error rate high"
   },
   "is_incident": true,
-  "domain": "api",
+  "domain": "API",
   "severity": "SEV2",
-  "where": "ingest / source_api",
-  "root_cause": "Increasing parallel workers from 4 to 40 in the ingest component overwhelmed the source_api, triggering rate limits (429 errors) and failing API requests.",
+  "where": "ingest -> source_api",
+  "root_cause": "Increasing parallel workers from 4 to 40 on the ingest component overwhelmed the source API, leading to HTTP 429 rate limit exceeded errors.",
   "causal_chain": [
     {
-      "step": "Parallel workers increased from 4 to 40 for ingest component",
+      "step": "Parallel workers raised from 4 to 40 on the ingest component.",
       "evidence": [
         "E2"
       ]
     },
     {
-      "step": "Ingest component requests overwhelmed source_api",
+      "step": "Ingest component requested data faster, exceeding the source API limits.",
       "evidence": [
+        "E1",
         "E3"
       ]
     },
     {
-      "step": "Source_api returned 429 rate limit exceeded errors, causing API error rate high alert",
+      "step": "Source API returned 429 rate limit exceeded errors, resulting in high API error rates.",
       "evidence": [
         "E3"
       ]
     }
   ],
-  "confidence": 0.9,
+  "confidence": 0.75,
+  "keystone_evidence": [],
   "options": [
     {
-      "action": "Revert parallel workers in the ingest component from 40 back to 4 instances to match source_api rate limits",
+      "action": "Revert the parallel workers configuration on the ingest component from 40 back to 4",
       "steps": [
         "Access the ingest component configuration",
-        "Update the parallel worker count from 40 to 4",
-        "Restart the ingest component"
+        "Change the parallel workers setting from 40 back to 4",
+        "Restart the ingest component to apply the change"
       ],
       "risks": [
-        "Slower ingestion rate compared to 40 workers, though stable."
+        "Temporary reduction in data ingestion speed compared to the peak rate"
       ],
-      "impact": "Restores normal API error rates by eliminating 429 rate limit errors from source_api.",
+      "impact": "Restores ingestion rate to match source API limits and eliminates HTTP 429 rate limit errors",
       "validation": [
-        "Verify API error rate metrics return to baseline",
-        "Check ingest component logs for absence of 429 errors"
+        "Monitor source API logs for the absence of 429 errors",
+        "Verify ingest component error rates return to normal"
       ],
       "rollback": [
-        "Revert worker count back to 40 if needed"
+        "Reapply the 40 parallel workers configuration if ingestion needs to be scaled differently with proper rate limiting"
       ],
       "evidence": [
         "E1",
@@ -54,22 +56,21 @@
       ]
     },
     {
-      "action": "Implement rate limiting and exponential backoff/retry logic in the ingest component to safely handle 40 parallel workers",
+      "action": "Implement rate limiting and backoff retry logic in the ingest component to support 40 parallel workers",
       "steps": [
-        "Update ingest component configuration to include request throttling matching source_api limits",
-        "Add exponential backoff and retry handling for 429 responses",
-        "Deploy the updated ingest component"
+        "Update ingest component code to respect source API rate limits",
+        "Add exponential backoff and retry mechanisms for HTTP 429 responses"
       ],
       "risks": [
-        "May increase total ingestion duration due to retries."
+        "Complexity in code changes and potential delays in total data ingestion time due to backoff delays"
       ],
-      "impact": "Allows higher throughput (40 workers) without overwhelming source_api.",
+      "impact": "Allows higher throughput of 40 parallel workers while handling source API rate limits gracefully",
       "validation": [
-        "Monitor source_api error rates under 40 workers",
-        "Verify successful ingestion rows in metrics"
+        "Monitor ingest component logs to confirm successful requests after backoff",
+        "Verify error rates remain low under 40 workers"
       ],
       "rollback": [
-        "Revert ingest code/configuration changes to previous version"
+        "Revert code changes to remove rate limiting and backoff logic if instability persists"
       ],
       "evidence": [
         "E1",
@@ -78,11 +79,11 @@
       ]
     }
   ],
-  "why_first": "Reverting the parallel worker count directly addresses the root cause identified in the changes and logs with minimal risk and immediate stabilization.",
+  "why_first": "Reverting the parallel workers configuration is the smallest safe change that directly addresses the root cause identified by the causal chain without requiring code modifications.",
   "missing": [
-    "Exact rate limit thresholds of source_api"
+    "Exact rate limit thresholds of the source API"
   ],
-  "tokens": 946,
+  "tokens": 975,
   "changes_applied": false,
   "status": "AWAITING_HUMAN_APPROVAL",
   "reason": "",

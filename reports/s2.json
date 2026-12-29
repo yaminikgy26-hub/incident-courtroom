@@ -1,45 +1,49 @@
 {
   "action": "verdict",
   "is_incident": true,
-  "domain": "iam",
+  "domain": "data_pipeline",
   "severity": "SEV1",
   "suspects": [
     {
-      "cause": "IAM role storage.objectCreator was removed from the ingest service account",
+      "cause": "IAM role storage.objectCreator was removed from the ingest service account causing permission denied errors when writing to the raw bucket",
       "for": [
         "E2",
-        "E3"
-      ],
-      "against": []
-    },
-    {
-      "cause": "Upstream source API failure preventing ingest data loading",
-      "for": [
-        "E1",
+        "E3",
         "E6"
       ],
       "against": [
-        "E3"
+        "E4",
+        "E5"
+      ]
+    },
+    {
+      "cause": "Upstream source_api failure preventing ingest from receiving data to load",
+      "for": [
+        "E1"
+      ],
+      "against": [
+        "E3",
+        "E6"
       ]
     }
   ],
-  "root_cause": "Removal of the storage.objectCreator IAM role from the ingest service account causing 403 permission denied errors when writing to the raw bucket.",
-  "where": "ingest component / raw bucket storage",
+  "root_cause": "IAM role storage.objectCreator removed from ingest service account",
+  "where": "ingest component / storage bucket permissions",
   "causal_chain": [
     {
-      "step": "IAM role storage.objectCreator was removed from the ingest service account at 11:00.",
+      "step": "IAM role storage.objectCreator was removed from service account at 11:00",
       "evidence": [
         "E2"
       ]
     },
     {
-      "step": "Ingest component threw a 403 permission denied error while trying to write to the raw bucket at 11:02.",
+      "step": "Ingest attempted to write to raw bucket at 11:02 and received a 403 permission denied error",
       "evidence": [
         "E3"
       ]
     },
     {
-      "step": "Rows loaded dropped to 0.",
+      "step": "Ingest stopped loading rows completely",
       "evidence": [
         "E6"
       ]
@@ -49,8 +53,8 @@
   "signal": {
     "alert": "ingest stopped loading"
   },
-  "confidence": 0.7,
-  "tokens": 843,
+  "confidence": 0.75,
+  "tokens": 841,
   "tool_calls": 6,
   "evidence": {
     "E1": {
